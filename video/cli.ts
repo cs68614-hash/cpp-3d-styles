@@ -1,4 +1,6 @@
-import { createServer } from 'node:http'
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+import { tmpdir } from 'node:os'
+import { pipeline } from 'node:stream/promises'
 import { once } from 'node:events'
 import {
   realpathSync,
@@ -16,12 +18,15 @@ import { resolve, join, dirname } from 'node:path'
 import { parseArgs } from 'node:util'
 import { build } from 'esbuild'
 import { chromium } from 'playwright'
-import { compile, Diagnostic, type Film } from './compiler.ts'
+import { project } from './director.ts'
+import { Diagnostic, type Film } from './compiler.ts'
 import { cache, prepare } from './plates.ts'
 
 const dir = import.meta.dirname
 const usage = `VideoDSL v1
   npm run film -- guide
+  npm run film -- lower script.director [-o script.film]
+  npm run film -- board script.director -o board.png
   npm run film -- check script.film [--json]
   npm run film -- compile script.film [-o film.json]
   npm run film -- studio script.film [--port 4173]
@@ -41,7 +46,48 @@ function modelFiles(input: string, film: Film) {
   }
   return files
 }
-async function serve(source: string, port: number, files: Map<string, string>) {
+// The preview endpoint only accepts a same-origin script, never paths, commands or build requests.
+// The nested headless renderer serves assets read-only and cannot start another export.
+async function downloadMovie(req: IncomingMessage, res: ServerResponse, files: Map<string, string>) {
+  const buffers: Buffer[] = []
+  let bytes = 0
+  for await (const chunk of req) {
+    bytes += chunk.length
+    if (bytes > 4 * 1024 * 1024) {
+      res.writeHead(413).end('Script exceeds 4 MiB')
+      return
+    }
+    buffers.push(chunk)
+  }
+  const source = Buffer.concat(buffers).toString('utf8')
+  const { film } = project(source)
+  for (const world of film.scenes)
+    for (const actor of world.actors) {
+      if (actor.file && !files.has('/assets/' + actor.file))
+        throw Error('Restart Studio with the source that declares ' + actor.file)
+    }
+  for (const shot of film.shots) {
+    if (shot.plate && !existsSync(join(cache, String(shot.plate.style), '143.jpg')))
+      throw Error('Prepare plate ' + shot.plate.style + ' first')
+  }
+  const folder = mkdtempSync(join(tmpdir(), 'videodsl-'))
+  try {
+    const path = join(folder, 'render.mp4')
+    await exportFilm(source, film, files, path, undefined, undefined, false, res)
+    if (res.destroyed) return
+    res.writeHead(200, {
+      'Content-Type': 'video/mp4',
+      'Content-Disposition': 'attachment; filename="render.mp4"',
+      'Cache-Control': 'no-store',
+    })
+    await pipeline(createReadStream(path), res)
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+}
+
+async function serve(source: string, port: number, files: Map<string, string>, allowExport = false) {
+  let rendering = false
   const js = (
     await build({
       entryPoints: [join(dir, 'studio.ts')],
@@ -65,6 +111,30 @@ async function serve(source: string, port: number, files: Map<string, string>) {
     }
     if (req.headers.host !== host) {
       res.writeHead(403).end()
+      return
+    }
+    if (path === '/render' && allowExport) {
+      if (
+        req.method !== 'POST' ||
+        req.headers.origin !== 'http://' + host ||
+        req.headers['content-type'] !== 'application/x-videodsl'
+      ) {
+        res.writeHead(403).end()
+        return
+      }
+      if (rendering) {
+        res.writeHead(409).end('Another export is running')
+        return
+      }
+      rendering = true
+      void downloadMovie(req, res, files)
+        .catch((err) => {
+          if (!res.headersSent)
+            res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end(err.message)
+        })
+        .finally(() => {
+          rendering = false
+        })
       return
     }
     if (path === '/') return send('text/html', html)
@@ -112,6 +182,8 @@ async function exportFilm(
   out: string,
   still?: number,
   audio?: string,
+  board = false,
+  client?: ServerResponse,
 ) {
   const app = await serve(source, 0, files)
   let tmp: string | undefined
@@ -134,6 +206,11 @@ async function exportFilm(
           }, f),
           'base64',
         )
+      if (board) {
+        const picture = await page.evaluate(async () => await window.renderBoard())
+        writeFileSync(out, Buffer.from(picture.split(',')[1], 'base64'), { flag: 'wx' })
+        return
+      }
       if (still !== undefined) {
         writeFileSync(out, await image(still), { flag: 'wx' })
         return
@@ -180,6 +257,7 @@ async function exportFilm(
       })
       try {
         for (let f = 0; f < film.frames; f++) {
+          if (client?.destroyed) throw Error('Export cancelled')
           const png = await image(f)
           if (failed) throw failed
           await new Promise<void>((ok, bad) => proc.stdin.write(png, (e) => (e ? bad(e) : ok())))
@@ -230,9 +308,15 @@ async function main() {
   })
   if (cmd === 'guide') return console.log(readFileSync(join(dir, '../skills/video-dsl/SKILL.md'), 'utf8'))
   if (values.help || !cmd) return console.log(usage)
-  if (!input || extra.length || !['check', 'compile', 'plate', 'studio', 'render', 'still'].includes(cmd))
+  if (
+    !input ||
+    extra.length ||
+    !['board', 'lower', 'check', 'compile', 'plate', 'studio', 'render', 'still'].includes(cmd)
+  )
     throw Error(usage)
   const allowed: Record<string, string[]> = {
+    lower: ['output'],
+    board: ['output'],
     plate: ['cpp'],
     compile: ['output'],
     studio: ['port'],
@@ -247,9 +331,9 @@ async function main() {
   if (cmd === 'render' && values.audio && !existsSync(values.audio))
     throw Error('Missing audio: ' + values.audio)
   const source = readFileSync(input, 'utf8'),
-    film = compile(source),
+    { film, script } = project(source),
     out = values.output
-  const files = modelFiles(input, film)
+  const files = cmd === 'lower' ? new Map<string, string>() : modelFiles(input, film)
   if (cmd === 'check') {
     const info = {
       ok: true,
@@ -257,7 +341,14 @@ async function main() {
       frames: film.frames,
       fps: film.fps,
       seconds: film.frames / film.fps,
-      shots: film.shots.map(({ id, start, frames, from, scene }) => ({ id, start, frames, from, scene })),
+      shots: film.shots.map(({ id, start, frames, from, scene, beat }) => ({
+        id,
+        start,
+        frames,
+        from,
+        scene,
+        beat,
+      })),
     }
     return console.log(
       values.json
@@ -273,10 +364,22 @@ async function main() {
     )
   }
   if (out) {
-    const ext = cmd === 'still' ? '.png' : cmd === 'render' ? '.mp4' : '.json'
+    const ext =
+      cmd === 'lower'
+        ? '.film'
+        : cmd === 'still' || cmd === 'board'
+          ? '.png'
+          : cmd === 'render'
+            ? '.mp4'
+            : '.json'
     if (!out.endsWith(ext)) throw Error('Output must end in ' + ext)
     if (existsSync(out)) throw Error('Output exists. Choose a new path: ' + out)
     mkdirSync(dirname(out), { recursive: true })
+  }
+  if (cmd === 'lower') {
+    if (out) writeFileSync(out, script, { flag: 'wx' })
+    else process.stdout.write(script)
+    return
   }
   if (cmd === 'compile') {
     const ir = JSON.stringify(film, null, 2)
@@ -286,7 +389,7 @@ async function main() {
   }
   for (const shot of film.shots) if (shot.plate) prepare(shot.plate.style)
   if (cmd === 'studio') {
-    const app = await serve(source, Number(values.port ?? 4173), files)
+    const app = await serve(source, Number(values.port ?? 4173), files, true)
     console.log('VideoDSL Studio  ' + app.url)
     return
   }
@@ -294,7 +397,7 @@ async function main() {
   const f = Number(values.frame ?? 0)
   if (cmd === 'still' && (!Number.isInteger(f) || f < 0 || f >= film.frames))
     throw Error('Frame outside film')
-  await exportFilm(source, film, files, out, cmd === 'still' ? f : undefined, values.audio)
+  await exportFilm(source, film, files, out, cmd === 'still' ? f : undefined, values.audio, cmd === 'board')
   console.log(out)
 }
 

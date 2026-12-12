@@ -2,7 +2,7 @@
   "name": "cpp-3d-styles-videodsl",
   "private": true,
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "engines": {
     "node": ">=22.18"
   },
@@ -11,7 +11,8 @@
     "studio": "node video/cli.ts studio examples/orbit.film",
     "test": "node --test video/*.test.ts",
     "check": "tsc --noEmit",
-    "test:render": "node video/smoke.ts"
+    "test:render": "node video/smoke.ts",
+    "director": "node video/cli.ts studio examples/paper-moon.director --port 4174"
   },
   "dependencies": {
     "esbuild": "0.28.2",

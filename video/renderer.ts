@@ -85,6 +85,19 @@ function geometry(kind: string) {
       return new T.PlaneGeometry(1, 1)
     case 'cylinder':
       return new T.CylinderGeometry(1, 1, 1, 48)
+    case 'ridge': {
+      // Layered ridgelines with irregular silhouettes, scaled as a single prop.
+      const g = new T.PlaneGeometry(2, 1, 96, 1)
+      const pos = g.attributes.position
+      const random = randomStream(86)
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i)
+        const profile = 0.82 + 0.11 * Math.sin(8 * x) + 0.07 * Math.cos(23 * x) + 0.04 * random()
+        const rise = profile * Math.pow(1 - Math.abs(x), 0.62)
+        pos.setXYZ(i, x, pos.getY(i) > 0 ? rise : -1, 0)
+      }
+      return g
+    }
     case 'cone':
       return new T.ConeGeometry(1, 1, 48)
     case 'torus':
@@ -107,6 +120,26 @@ async function loadModel(file: string) {
   return new GLTFLoader(manager).parseAsync(await res.arrayBuffer(), '')
 }
 
+// A transparent, camera-facing halo. The texture is shared by all glow sprites.
+function haloMap() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const ctx = c.getContext('2d')!
+  const grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+  for (const [t, a] of [
+    [0, 1],
+    [0.12, 0.66],
+    [0.25, 0.33],
+    [0.5, 0.1],
+    [0.75, 0.03],
+    [1, 0],
+  ])
+    grad.addColorStop(t, 'rgba(255,255,255,' + a + ')')
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, 128, 128)
+  return new T.CanvasTexture(c)
+}
+
 function buildWorld(world: World, assets: Map<string, GLTF>) {
   const mixers: T.AnimationMixer[] = []
   const scene = new T.Scene(),
@@ -116,6 +149,8 @@ function buildWorld(world: World, assets: Map<string, GLTF>) {
   const stars = world.stars ? starfield(world.stars) : undefined
   if (stars) scene.add(stars)
   const geo = new Map<string, T.BufferGeometry>()
+  let halo: T.CanvasTexture | undefined
+  const sprites = new Map<string, T.SpriteMaterial>()
   const surfaces = new Map<string, T.MeshStandardMaterial>()
   for (const a of world.actors) {
     let obj: T.Object3D
@@ -134,7 +169,22 @@ function buildWorld(world: World, assets: Map<string, GLTF>) {
           mixers.push(mixer)
         }
       }
-      if (a.material) {
+      if (a.material && a.kind === 'glow') {
+        const m = world.materials.find((x) => x.id === a.material)!
+        if (!sprites.has(m.id))
+          sprites.set(
+            m.id,
+            new T.SpriteMaterial({
+              map: (halo ??= haloMap()),
+              color: m.color,
+              transparent: true,
+              blending: T.AdditiveBlending,
+              depthWrite: false,
+              opacity: Math.min(1, m.glow || 0.65),
+            }),
+          )
+        for (let i = 0; i < a.count; i++) obj.add(new T.Sprite(sprites.get(m.id)))
+      } else if (a.material) {
         const m = world.materials.find((x) => x.id === a.material)!
         const key = a.kind + ':' + m.id
         if (!surfaces.has(key))
@@ -153,9 +203,15 @@ function buildWorld(world: World, assets: Map<string, GLTF>) {
               map: a.kind === 'planet' ? cloudMap() : null,
             }),
           )
-        if (!geo.has(a.kind)) geo.set(a.kind, geometry(a.kind))
+        const geometryKey = a.points ? 'facet:' + a.id : a.kind
+        if (a.points) {
+          const g = new T.BufferGeometry()
+          g.setAttribute('position', new T.Float32BufferAttribute(a.points.flat(), 3))
+          g.computeVertexNormals()
+          geo.set(geometryKey, g)
+        } else if (!geo.has(a.kind)) geo.set(a.kind, geometry(a.kind))
         for (let i = 0; i < a.count; i++) {
-          const part = new T.Mesh(geo.get(a.kind), surfaces.get(key))
+          const part = new T.Mesh(geo.get(geometryKey), surfaces.get(key))
           part.position.set(...a.step).multiplyScalar(i)
           obj.add(part)
         }
@@ -188,6 +244,8 @@ function buildWorld(world: World, assets: Map<string, GLTF>) {
     scene.traverse((obj) => {
       if (obj instanceof T.SkinnedMesh) obj.skeleton.dispose()
     })
+    halo?.dispose()
+    sprites.forEach((m) => m.dispose())
     geo.forEach((g) => g.dispose())
     surfaces.forEach((m) => {
       m.map?.dispose()
@@ -265,14 +323,28 @@ export class Projector {
       cam = shot.camera
     stage.update(sceneFrame, fps)
     c.position.set(...sample(shot.tracks['camera.position'], local, cam.position))
-    if (cam.follow) c.lookAt(stage.objects.get(cam.follow)!.getWorldPosition(new T.Vector3()))
-    else c.lookAt(...sample(shot.tracks['camera.aim'], local, cam.aim))
+    if (cam.follow) {
+      const target = stage.objects.get(cam.follow)!.getWorldPosition(new T.Vector3())
+      if (cam.ride) c.position.add(target)
+      c.lookAt(target)
+    } else c.lookAt(...sample(shot.tracks['camera.aim'], local, cam.aim))
     const lens = sample(shot.tracks['camera.lens'], local, [cam.lens, 0, 0])[0]
     c.fov = 2 * T.MathUtils.radToDeg(Math.atan(18 / c.aspect / lens))
     c.updateProjectionMatrix()
     stage.stars?.position.copy(c.position)
     this.gl.render(stage.scene, c)
     ctx.fillStyle = world.sky
+    if (world.horizon && !img) {
+      const horizon =
+        h / 2 +
+        (c.getWorldDirection(new T.Vector3()).y * h) / (2 * Math.tan(T.MathUtils.degToRad(c.fov / 2)))
+      const gradient = ctx.createLinearGradient(0, horizon - h, 0, horizon + h * 0.5)
+      gradient.addColorStop(0, world.sky)
+      gradient.addColorStop(0.24, world.sky)
+      gradient.addColorStop(0.74, world.horizon)
+      gradient.addColorStop(1, world.sky)
+      ctx.fillStyle = gradient
+    }
     ctx.fillRect(0, 0, w, h)
     if (img) {
       const scale = Math.max(w / img.width, h / img.height)

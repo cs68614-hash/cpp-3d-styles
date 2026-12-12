@@ -6,6 +6,21 @@ Write multi-shot 3D films as editable `.film` scripts. Place actors once, animat
 
 ![VideoDSL Studio with a three-shot flyby](docs/video-dsl-studio.png)
 
+## Director DSL · v0.2
+
+Write shots in terms of framing, camera moves and timed actions. Each scene resumes its own clock after a cutaway. The compiler expands the director script into editable VideoDSL, including camera paths and actor poses. Script errors point back to the original line. See the [中文导演稿指南](docs/director.zh-CN.md) and [Paper Moon source](examples/paper-moon.director).
+
+![Paper Moon shot board](docs/paper-moon.png)
+
+After installation, run `npm run director` and open [the director example](http://127.0.0.1:4174/). Use Board for a contact sheet or Export MP4 for a local silent movie. Open reads another .film or .director file. The server exposes only the models declared at startup.
+
+```sh
+node video/cli.ts check examples/paper-moon.director --json
+node video/cli.ts lower examples/paper-moon.director -o out/paper-moon.film
+node video/cli.ts board examples/paper-moon.director -o out/paper-moon.png
+node video/cli.ts render examples/paper-moon.director -o out/paper-moon.mp4
+```
+
 ## Quick start
 
 Use Node 22.18+ (24 or 26 recommended), npm, FFmpeg with libx264 and ffprobe. Headless exports use Playwright Chromium or a local Chrome installation.
@@ -16,7 +31,7 @@ npx playwright install chromium
 npm run studio
 ```
 
-Open [Studio](http://127.0.0.1:4173/), edit the source, press Apply and scrub the timeline. Save .film downloads your edits. The original file stays intact. Run these commands in a second terminal from the checkout root.
+Open [Studio](http://127.0.0.1:4173/), edit the source, press Apply and scrub the timeline. The .film button downloads your edits. The original file stays intact. Run these commands in a second terminal from the checkout root.
 
 ```sh
 node video/cli.ts guide

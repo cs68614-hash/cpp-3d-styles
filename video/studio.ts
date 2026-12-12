@@ -1,8 +1,11 @@
-import { compile, Diagnostic, locate, type Film } from './compiler.ts'
+import { project } from './director.ts'
+import { board } from './board.ts'
+import { Diagnostic, locate, type Film } from './compiler.ts'
 import { Projector } from './renderer.ts'
 
 declare global {
   interface Window {
+    renderBoard: () => Promise<string>
     renderFrame: (n: number) => Promise<void>
   }
 }
@@ -14,16 +17,22 @@ const source = fetch('/source').then((r) => r.text())
 let film: Film, projector: Projector
 async function open() {
   const code = await source
-  film = compile(code)
+  film = project(code).film
   projector = new Projector(canvas, film)
   return code
 }
 const ready = open()
+window.renderBoard = async () => {
+  await ready
+  return board(film, projector)
+}
 window.renderFrame = async (n) => {
   await ready
   await projector.draw(n)
 }
 
+let dirty = false,
+  applied = ''
 let animation = 0
 let pending: Film | undefined
 let frame = 0,
@@ -68,6 +77,8 @@ async function seek(n: number) {
       const { shot } = locate(film, f)
       $('time').textContent = clock(f)
       $('current').textContent = shot.id
+      $('beat').textContent = shot.beat ?? ''
+      $('beat').title = shot.beat ?? ''
       $('head').style.left = (100 * f) / film.frames + '%'
       $<HTMLInputElement>('scrub').value = String(f)
       for (const el of $('cuts').children)
@@ -112,7 +123,7 @@ function load() {
       const el = document.createElement('button')
       el.dataset.shot = s.id
       el.style.flex = String(s.frames) + ' 1 0%'
-      el.title = s.id + ' · ' + s.frames + ' frames'
+      el.title = s.beat ?? s.id + ' · ' + s.frames + ' frames'
       const name = document.createElement('strong')
       name.textContent = pad(i + 1) + '    ' + s.id
       const detail = document.createElement('small')
@@ -132,7 +143,8 @@ function apply() {
   pause()
   pending = undefined
   try {
-    const next = compile(editor.value)
+    const next = project(editor.value).film
+    applied = editor.value
     if (busy) {
       pending = next
       return
@@ -155,12 +167,21 @@ function sync() {
   $('code').scrollLeft = editor.scrollLeft
 }
 function highlight() {
+  const director = /^director\b/.test(
+    editor.value
+      .split('\n')
+      .map((s) => s.trim())
+      .find((s) => s && !s.startsWith('//')) ?? '',
+  )
+  $('lower').hidden = !director
+  $('save').textContent = director ? '↓ .director' : '↓ .film'
+  $('sourceLabel').textContent = director ? 'DIRECTOR' : 'SOURCE'
   const lines = editor.value.split('\n')
   const block = document.createDocumentFragment()
   for (const line of lines) {
     const row = document.createElement('div')
     const re =
-      /"(?:\\.|[^"\\])*"|\/\/.*|#[\da-fA-F]{6}|\b(?:film|scene|group|mesh|model|key|shot|mat|sun|ambient|point|sky|camera|title|plate|stars|fade|fog)\b|-?\d+(?:\.\d+)?(?:s|fps|f)?/g
+      /"(?:\\.|[^"\\])*"|\/\/.*|#[\da-fA-F]{6}|\b(?:director|cast|take|mood|frame|orbit|push|pull|move|resize|turn|flap|beat|horizon|film|scene|group|mesh|model|key|scatter|shot|mat|sun|ambient|point|sky|camera|title|plate|stars|fade|fog)\b|-?\d+(?:\.\d+)?(?:s|fps|f)?/g
     let index = 0
     for (const m of line.matchAll(re)) {
       row.append(line.slice(index, m.index))
@@ -183,11 +204,12 @@ function highlight() {
   sync()
 }
 async function studio() {
-  editor.value = await ready
+  editor.value = applied = await ready
   highlight()
   load()
   editor.onscroll = sync
   editor.oninput = () => {
+    dirty = true
     highlight()
     message('Changed  ·  Apply to preview')
   }
@@ -205,10 +227,93 @@ async function studio() {
     pause()
     void seek(Number($<HTMLInputElement>('scrub').value))
   }
-  $('save').onclick = () => {
-    const url = URL.createObjectURL(new Blob([editor.value], { type: 'text/plain' }))
-    download(url, 'scene.film')
+  function save(text: string, name: string) {
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
+    download(url, name)
     setTimeout(() => URL.revokeObjectURL(url), 2000)
+  }
+  $('save').onclick = () => save(editor.value, $('lower').hidden ? 'scene.film' : 'story.director')
+  $('lower').onclick = () => {
+    try {
+      save(project(editor.value).script, 'story.film')
+    } catch (e) {
+      error(e)
+    }
+  }
+  const file = $<HTMLInputElement>('file')
+  $('open').onclick = () => file.click()
+  file.onchange = async () => {
+    const entry = file.files?.[0]
+    if (!entry) return
+    file.value = ''
+    if (dirty && !confirm('Replace unsaved source with ' + entry.name + '?')) return
+    try {
+      const text = await entry.text()
+      project(text)
+      editor.value = text
+      editor.scrollTop = editor.scrollLeft = frame = 0
+      dirty = false
+      highlight()
+      apply()
+    } catch (e) {
+      error(e)
+    }
+  }
+  const movie = $('movie')
+  let controller: AbortController | undefined
+  movie.onclick = async () => {
+    if (controller) {
+      controller.abort()
+      return
+    }
+    pause()
+    try {
+      const code = editor.value
+      const result = project(code)
+      if (code !== applied) apply()
+      controller = new AbortController()
+      movie.textContent = 'Cancel'
+      message('Rendering ' + result.film.frames + ' frames · silent MP4')
+      const response = await fetch('/render', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-videodsl' },
+        body: code,
+        signal: controller.signal,
+      })
+      if (!response.ok) throw Error((await response.text()) || 'Export failed')
+      const url = URL.createObjectURL(await response.blob())
+      download(url, 'render.mp4')
+      setTimeout(() => URL.revokeObjectURL(url), 30000)
+      message(
+        editor.value === code
+          ? 'Exported MP4 · ' + result.film.frames + ' frames'
+          : 'Exported earlier revision · Apply to preview current edits',
+      )
+    } catch (e) {
+      if (controller?.signal.aborted) message('Export cancelled')
+      else error(e)
+    } finally {
+      movie.textContent = 'Export MP4'
+      controller = undefined
+    }
+  }
+  $('board').onclick = async () => {
+    pause()
+    document.querySelector('main')!.inert = true
+    document.querySelector('header')!.inert = true
+    try {
+      while (busy) await new Promise(requestAnimationFrame)
+      if (editor.value !== applied) throw Error('Apply changes before exporting the board')
+      message('Drawing storyboard…')
+      download(await window.renderBoard(), 'board.png')
+      message('Saved storyboard · ' + film.shots.length + ' shots')
+    } catch (e) {
+      error(e)
+    } finally {
+      await seek(frame)
+      document.querySelector('main')!.inert = false
+      document.querySelector('header')!.inert = false
+    }
   }
   $('still').onclick = async () => {
     pause()
@@ -216,6 +321,7 @@ async function studio() {
     download(canvas.toDataURL(), 'frame-' + frame + '.png')
   }
   document.onkeydown = (e) => {
+    if (document.querySelector('main')!.inert) return
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault()
       apply()

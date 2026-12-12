@@ -11,6 +11,7 @@ export type Actor = Transform & {
   power?: number
   file?: string
   clip?: string
+  points?: [Vec, Vec, Vec]
   count: number
   step: Vec
 }
@@ -20,6 +21,7 @@ export type Tracks = Record<string, Key[]>
 export type World = {
   id: string
   sky: string
+  horizon?: string
   ambient: number
   stars: number
   fog: number
@@ -33,7 +35,8 @@ export type Shot = {
   start: number
   frames: number
   from: number
-  camera: { position: Vec; aim: Vec; lens: number; follow?: string }
+  beat?: string
+  camera: { position: Vec; aim: Vec; lens: number; follow?: string; ride?: boolean }
   tracks: Tracks
   plate?: { style: number; offset: number }
   fade: [number, number]
@@ -58,7 +61,31 @@ export class Diagnostic extends Error {
   }
 }
 
-const shapes = ['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane', 'planet', 'rings', 'dish']
+export function parseTime(s: string, fps: number, line: number) {
+  function fail(message: string): never {
+    throw new Diagnostic(line, message)
+  }
+  if (/^\d+f$/.test(s) && parseInt(s) <= 3600 * fps) return parseInt(s)
+  const f = Number(s.slice(0, -1)) * fps
+  if (!/^(?:\d+\.?\d*|\.\d+)s$/.test(s) || f > 3600 * fps) fail('Use a time like 2s or 48f, up to 1 hour')
+  if (Math.abs(f - Math.round(f)) > 1e-6) fail(s + ' is between frames. Try ' + Math.round(f) + 'f')
+  return Math.round(f)
+}
+
+const shapes = [
+  'box',
+  'sphere',
+  'cylinder',
+  'cone',
+  'torus',
+  'plane',
+  'planet',
+  'rings',
+  'dish',
+  'facet',
+  'glow',
+  'ridge',
+]
 const zero = (): Vec => [0, 0, 0]
 export function compile(source: string): Film {
   const film: Film = {
@@ -128,13 +155,7 @@ export function compile(source: string): Film {
     return /^#[a-f0-9]{6}$/i.test(s) ? s : fail('Expected #RRGGBB, got ' + s)
   }
   function time() {
-    const s = read('time')
-    if (/^\d+f$/.test(s) && parseInt(s) <= 3600 * film.fps) return parseInt(s)
-    const f = Number(s.slice(0, -1)) * film.fps
-    if (!/^(?:\d+\.?\d*|\.\d+)s$/.test(s) || f > 3600 * film.fps)
-      fail('Use a time like 2s or 48f, up to 1 hour')
-    if (Math.abs(f - Math.round(f)) > 1e-6) fail(s + ' is between frames. Try ' + Math.round(f) + 'f')
-    return Math.round(f)
+    return parseTime(read('time'), film.fps, line)
   }
   function actor(w: World, name: string) {
     return w.actors.find((a) => a.id === name) ?? fail('Unknown actor ' + name + ' in ' + w.id)
@@ -166,9 +187,9 @@ export function compile(source: string): Film {
   }
   function sceneLine(w: World, cmd: string) {
     if (cmd === 'key') return key(w)
-    if (cmd === 'sky') {
+    if (cmd === 'sky' || cmd === 'horizon') {
       once(cmd)
-      w.sky = color()
+      w[cmd] = color()
       return
     }
     if (cmd === 'stars') {
@@ -215,6 +236,7 @@ export function compile(source: string): Film {
       a.kind = read('shape')
       if (!shapes.includes(a.kind)) fail('Shapes: ' + shapes.join(', '))
       a.material = id()
+      if (a.kind === 'facet') a.points = [vec(), vec(), vec()]
       if (!w.materials.some((m) => m.id === a.material))
         fail('Declare mat ' + a.material + ' before using it')
     } else if (cmd === 'model') {
@@ -271,11 +293,15 @@ export function compile(source: string): Film {
       return
     }
     once(cmd)
+    if (cmd === 'beat') {
+      s.beat = literal()
+      return
+    }
     if (cmd === 'camera') {
       const c = s.camera
       c.position = vec()
-      if (items[0] === 'follow') {
-        items.shift()
+      if (items[0] === 'follow' || items[0] === 'ride') {
+        if (items.shift() === 'ride') c.ride = true
         c.follow = id()
         actor(film.scenes.find((w) => w.id === s.scene)!, c.follow)
       } else {

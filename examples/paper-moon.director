@@ -1,0 +1,92 @@
+director "纸月 · Paper Moon" 1280x720 24fps
+
+scene festival {
+  mood twilight
+  stars 16000
+  cast ivory crane #fff0cb at (-5,0.6,0)
+  cast ruby crane #ff3923 at (-8,-5.8,-1.5)
+  group pair at (0.3,-0.1,-0.7)
+  group wishes
+  cast a lantern #ff8632 at (-7,2,-6) scale (1.6,1.6,1.6) parent wishes
+  cast b lantern #ffa539 at (-4.9,-2.5,-2.5) parent wishes
+  cast c lantern #ff6326 at (1.8,-3.2,-6) scale (1.5,1.5,1.5) parent wishes
+  cast d lantern #ff9834 at (6.5,3,-4) parent wishes
+  cast e lantern #ff6928 at (6,-2.1,1.3) scale (1.2,1.2,1.2) parent wishes
+  cast f lantern #ff742f at (-9,-2,3) scale (2.3,2.3,2.3) parent wishes
+  cast g lantern #ffac44 at (13,-1.2,-9) scale (2.2,2.2,2.2) parent wishes
+  cast h lantern #ff6223 at (-4.3,4,-6) scale (1.3,1.3,1.3) parent wishes
+  cast i lantern #ff8328 at (12,4,-10) parent wishes
+
+  mat silk #ffda97 glow 1.4
+  mat amber #ffa251 glow 0.65
+  mesh moon sphere silk at (0.4,5.6,-23) scale (3.1,3.1,3.1)
+  mesh haze glow amber at (0.4,5.6,-22) scale (27,27,1)
+
+  mat deep #111128
+  mat mist #392541
+  mat mid #201933
+  scatter peaks ridge mist 10 in (-34,-14,-29) (32,-9,-21) size 7 13 seed 209
+  scatter coast ridge mid 11 in (-24,-12,-18) (26,-9,-14) size 5 10 seed 95
+  scatter hills ridge deep 8 in (-19,-11,-13) (20,-8,-7) size 5 8 seed 103
+
+  mat gold #ffb44a glow 1
+  mat rose #ff6116 glow 0.94
+  scatter embers glow gold 150 in (-22,-5,-18) (24,6,-6) size 0.07 0.65 seed 10
+  scatter sparks glow rose 60 in (-20,-5,-16) (18,4,-3) size 0.18 1.4 seed 75
+}
+
+take drift festival 3s {
+  beat "一只纸鹤穿过灯海。"
+  frame wide (-2,0.5,0) pitch 3
+  push 26%
+  move ivory (-2,0.4,0) linear
+  turn ivory (6,4,-6)
+  flap ivory 2
+  move wishes (0,0.45,0) linear
+  move embers (0,0.8,0) linear
+  title "纸   月    /    P A P E R   M O O N" 8f 64f at 0.5 0.88 size 0.034 #fff1d5
+}
+
+take call festival 3s {
+  beat "白鹤侧身，红色的翅尖从下方升起。"
+  frame medium ivory span 5.6 pitch 12 yaw -13
+  orbit 30
+  move ivory (1,0.35,0) linear
+  turn ivory (-14,16,8) during 10% 75%
+  flap ivory 2
+  move ruby (-0.4,-0.55,-1.5) out
+  turn ruby (8,-6,18) during 0s 2s
+  flap ruby 3
+  move wishes (0,0.9,0) linear
+  move embers (0,1.6,0) linear
+}
+
+take rise festival 3s {
+  beat "红鹤追上来，两只纸鹤并肩上升。"
+  frame full pair span 6.4 yaw -17 pitch 7
+  pull 24%
+  move pair (3.3,1.12,-0.7) linear
+  move ivory (4,0.86,0) linear
+  move ruby (2.15,1.63,-1.5) linear
+  turn ivory (6,2,10)
+  turn ruby (-8,6,6)
+  flap ivory 2
+  flap ruby 2
+  move wishes (0,1.35,0) linear
+  move embers (0,2.4,0) linear
+}
+
+take together festival 3s {
+  beat "镜头拉远，它们一起飞向远方。"
+  frame full (4.5,1.6,-1) span 10 pitch 2
+  pull 90%
+  move ivory (7,1.7,-2) linear
+  move ruby (4.85,2.55,-3.5) linear
+  turn ivory (12,36,12)
+  turn ruby (6,36,12)
+  flap ivory 2
+  flap ruby 2
+  move wishes (0,1.8,0) linear
+  move embers (0,3.2,0) linear
+  fade 0s 14f
+}

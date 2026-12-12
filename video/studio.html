@@ -357,6 +357,45 @@
       width: 1px;
       opacity: 0;
     }
+    #beat {
+      font-size: 13px;
+      color: #f1e2d2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #board {
+      font-size: 12px;
+      padding: 5px 9px;
+    }
+    #movie {
+      min-width: 102px;
+    }
+    @media (max-width: 465px) {
+      .brand {
+        font-size: 0 !important;
+        gap: 0;
+      }
+      .brand .mark {
+        margin: 0;
+      }
+      header {
+        gap: 5px !important;
+        padding: 0 7px !important;
+      }
+      #movie {
+        min-width: 0;
+      }
+    }
+    @media (max-width: 560px) {
+      #film,
+      header .spacer:nth-of-type(2) {
+        display: none;
+      }
+      header button {
+        padding: 7px 9px;
+      }
+    }
     @media (max-width: 820px) {
       main {
         display: flex;
@@ -417,12 +456,16 @@
     <div class="spacer"></div>
     <span id="film"></span>
     <div class="spacer"></div>
-    <button id="save">↓ Save .film</button>
+    <input hidden type="file" id="file" accept=".film,.director" />
+    <button id="open">Open</button>
+    <button id="save">↓ .film</button>
+    <button id="lower" hidden title="Download expanded VideoDSL">↓ .film</button>
+    <button id="movie" class="accent" title="Apply and render a silent H.264 movie">Export MP4</button>
   </header>
   <main>
     <aside>
       <div class="tools">
-        <label for="editor">SOURCE</label>
+        <label id="sourceLabel" for="editor">SOURCE</label>
         <div class="spacer"></div>
         <button id="apply" class="accent">Apply &nbsp; ⌘ ↵</button>
       </div>
@@ -457,9 +500,9 @@
     </section>
     <section class="timeline">
       <div class="row">
-        <label>TIMELINE</label>
+        <label>TIMELINE</label><span id="beat"></span>
         <div class="spacer"></div>
-        <span id="count" class="meta"></span>
+        <span id="count" class="meta hide"></span><button id="board">↓ Board</button>
       </div>
       <div class="track">
         <input type="range" id="scrub" value="0" min="0" aria-label="Frame" />

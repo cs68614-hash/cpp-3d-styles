@@ -1,6 +1,6 @@
 # VideoDSL Studio
 
-For .film scripts, multi-shot 3D work and the local Studio, use [the VideoDSL guide](skills/video-dsl/SKILL.md). Validate with `node video/cli.ts check path/to/script.film --json`. Use the original library workflow below for C++ study lookups and source adaptations. Keep both project formats working.
+For .director and .film scripts, multi-shot 3D work and the local Studio, use [the VideoDSL guide](skills/video-dsl/SKILL.md). Validate with `node video/cli.ts check path/to/script.film --json`. For director projects inspect a storyboard using `node video/cli.ts board path/to/script.director -o out/board.png`. Use the original library workflow below for C++ study lookups and source adaptations. Keep both project formats working.
 
 # C++ 3D Styles
 
