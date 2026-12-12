@@ -67,7 +67,18 @@ export type Beam = {
   angle: number
   flashes: [number, number][]
 }
+export type Cradle = {
+  count: number
+  radius: number
+  length: number
+  height: number
+  swing?: { angle: number; contact: number; interval: number; decay: number; start: number; end: number }
+  checker?: { a: string; b: string; size: number; reflect: number }
+  optics?: { left: string; middle: string; glass: string; ior: number }
+  pyramids: { color: string; at: Vec; radius: number; height: number; yaw: number }[]
+}
 export type World = {
+  cradle?: Cradle
   shadow?: { sun: string; span: number }
   environment?: Lighting
   post?: Post
@@ -249,7 +260,9 @@ export function compile(source: string): Film {
     if (local && frame > block.frames) fail('Camera key outside shot')
     const value: Vec = prop === 'lens' ? [num(5, 300), 0, 0] : vec(prop === 'scale')
     const ease = items.shift() ?? 'linear'
-    if (!['linear', 'smooth', 'in', 'out', 'hold'].includes(ease)) fail('Unknown easing ' + ease)
+    if (ease === 'spline') {
+      if (!local || prop === 'lens') fail('Use spline for camera.position or camera.aim')
+    } else if (!['linear', 'smooth', 'in', 'out', 'hold'].includes(ease)) fail('Unknown easing ' + ease)
     const list = (block.tracks[path] ??= [])
     if (list.length && list.at(-1)!.frame >= frame) fail('Keys for ' + path + ' must increase in time')
     list.push({ frame, value, ease })
@@ -274,6 +287,66 @@ export function compile(source: string): Film {
   }
   function sceneLine(w: World, cmd: string) {
     if (cmd === 'key') return key(w)
+    if (cmd === 'cradle') {
+      once(cmd)
+      expect('count')
+      const count = num(2, 9, true)
+      expect('radius')
+      const radius = num(0.05, 10)
+      expect('length')
+      const length = num(radius * 1.1, 100)
+      expect('height')
+      w.cradle = { count, radius, length, height: num(radius, 100), pyramids: [] }
+      return
+    }
+    if (['swing', 'checker', 'optics', 'pyramid'].includes(cmd)) {
+      const rig = w.cradle ?? fail('Declare cradle before ' + cmd)
+      if (cmd !== 'pyramid') once(cmd)
+      if (cmd === 'swing') {
+        expect('angle')
+        const angle = num(0, 85)
+        expect('contact')
+        const contact = time()
+        expect('interval')
+        const interval = time()
+        if (interval < 2) fail('Use at least two frames between collisions')
+        expect('decay')
+        const decay = num(0, 1)
+        expect('during')
+        const start = time(),
+          end = time()
+        if (start >= end) fail('Decay must end after it starts')
+        rig.swing = { angle, contact, interval, decay, start, end }
+      } else if (cmd === 'checker') {
+        const a = color(),
+          b = color()
+        expect('size')
+        const size = num(0.01, 100)
+        expect('reflect')
+        rig.checker = { a, b, size, reflect: num(0, 1) }
+      } else if (cmd === 'optics') {
+        expect('left')
+        const left = color()
+        expect('middle')
+        const middle = color()
+        expect('glass')
+        const glass = color()
+        expect('ior')
+        rig.optics = { left, middle, glass, ior: num(1, 2.5) }
+      } else {
+        if (rig.pyramids.length >= 6) fail('Use at most six pyramids')
+        const tint = color()
+        expect('at')
+        const at = vec()
+        expect('radius')
+        const radius = num(0.01, 1000)
+        expect('height')
+        const height = num(0.01, 1000)
+        expect('yaw')
+        rig.pyramids.push({ color: tint, at, radius, height, yaw: num(-360, 360) })
+      }
+      return
+    }
     if (cmd === 'shadow') {
       once(cmd)
       const sun = id()
@@ -692,9 +765,21 @@ export function compile(source: string): Film {
 export function sample(keys: Key[] | undefined, frame: number, base: Vec): Vec {
   let prev = base,
     at = 0
-  for (const k of keys ?? []) {
+  if (!keys) return prev
+  for (const [index, k] of keys.entries()) {
     if (frame < k.frame) {
       const x = (frame - at) / (k.frame - at)
+      if (k.ease === 'spline') {
+        // Cubic Hermite interpolation with time-aware centred velocities.
+        const before = keys[index - 2] ?? { frame: 0, value: base }
+        const after = keys[index + 1] ?? k
+        const duration = k.frame - at
+        return prev.map((v, i) => {
+          const a = ((k.value[i] - before.value[i]) * duration) / (k.frame - before.frame)
+          const b = ((after.value[i] - v) * duration) / (after.frame - at)
+          return v + (k.value[i] - v) * x * x * (3 - 2 * x) + x * (1 - x) * ((1 - x) * a - x * b)
+        }) as Vec
+      }
       const t =
         k.ease === 'hold'
           ? 0

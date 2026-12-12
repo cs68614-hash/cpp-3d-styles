@@ -1,0 +1,18 @@
+director "翡翠 · 七球变奏" 1024x576 24fps
+scene lab {
+  sky #104565
+  horizon #ffddac
+  sun key #fff8e7 1 at (-0.46,0.8,0.41)
+  cradle count 7 radius 0.55 length 3 height 0.94
+  swing angle 49 contact 16f interval 30f decay 0.12 during 0f 143f
+  optics left #ffaa70 middle #ecf5ff glass #0ad084 ior 1.48
+  checker #051e28 #e1d8c1 size 1.4 reflect 0.22
+  pyramid #1b7066 at (-9,0,-13) radius 4 height 6 yaw 10
+  pyramid #d6774a at (10,0,-10) radius 3 height 4 yaw 42
+}
+take arc lab 6s {
+  beat "铜球和翡翠球交替摆动"
+  frame wide (0,1.92,0) span 13.2 lens 34 yaw 16 pitch 6
+  orbit -32
+  shutter 114 samples 2
+}

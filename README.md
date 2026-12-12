@@ -6,6 +6,12 @@ Write multi-shot 3D films as editable `.film` scripts. Place actors once, animat
 
 ![VideoDSL Studio with a three-shot flyby](docs/video-dsl-studio.png)
 
+## Study 551 in editable DSL
+
+Run `npm run cradle` after [setup](#quick-start) and step from [frame 23](http://127.0.0.1:4181/#frame=23) to 24. The WebGL version computes the moving spheres, reflections, refraction and checkerboard without a background clip. Try the [camera match](examples/cradle.film), [short director script](examples/cradle.director) or [seven-ball variation](examples/cradle-jade.director). See the [中文复刻说明](docs/cradle.zh-CN.md) for controls, limitations and comparison commands.
+
+![Study 551 comparison at frame 40](docs/cradle.jpg)
+
 ## Street scene and 3D asset library · v0.6
 
 Run `npm run street` after [setup](#quick-start). Open the [street scene](http://127.0.0.1:4179/#frame=181) and click **资产库** to place a model or swap one in the script. Try `npm run props` for the [eight-model turntable](http://127.0.0.1:4180/). The [Chinese guide](docs/props.zh-CN.md) covers dimensions, sources and placement.

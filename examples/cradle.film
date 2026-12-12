@@ -1,0 +1,88 @@
+film "接力 · 551 牛顿摆" 1024x576 24fps
+
+scene studio {
+  sky #1136ec
+  horizon #fddec7
+  sun key #ffffff 1 at (-0.47,0.862,0.392)
+
+  // 五颗球共用一根横梁。第 23、56、89、122 帧依次交接。
+  cradle count 5 radius 0.644 length 3.096 height 0.984
+  swing angle 55.872823 contact 23f interval 33f decay 0.1329305 during 20f 143f
+  optics left #ff9931 middle #edf3ff glass #e10d26 ior 1.52
+  checker #0c0a1c #f6f7f5 size 1.1848341 reflect 0.134
+
+  pyramid #aa15c4 at (-11.65,0,-13.3) radius 3.6 height 5.43 yaw 9.7403
+  pyramid #fe3061 at (-6.29,0,-15.45) radius 2.16 height 3.54 yaw 35.5234
+  pyramid #0bcbdf at (11.63,0,-12.52) radius 3.26 height 5.178 yaw 49.2744
+}
+
+shot relay studio 6s {
+  beat "金球落下，红玻璃球接过动量"
+  shutter 114 samples 2
+  camera (3.428665,2.67,10.777772) aim (-0.338049,1.968,0) lens 31.306500
+  key camera.lens 143f 32.703750 smooth
+
+  // 机位从右向左绕过摆架，中央略升高。
+  key camera.position 2f (3.424867,2.695915,10.778979) spline
+  key camera.position 7f (3.383215,2.760376,10.792125) spline
+  key camera.position 14f (3.25267,2.848618,10.832185) spline
+  key camera.position 21f (3.045408,2.932644,10.892272) spline
+  key camera.position 28f (2.769612,3.010472,10.965644) spline
+  key camera.position 35f (2.43354,3.080263,11.045089) spline
+  key camera.position 42f (2.045746,3.14037,11.123445) spline
+  key camera.position 49f (1.61522,3.189376,11.194068) spline
+  key camera.position 56f (1.151447,3.226122,11.251234) spline
+  key camera.position 63f (0.664384,3.249743,11.290469) spline
+  key camera.position 70f (0.164369,3.25968,11.308806) spline
+  key camera.position 77f (-0.338035,3.255698,11.304947) spline
+  key camera.position 84f (-0.832212,3.237893,11.279341) spline
+  key camera.position 91f (-1.307686,3.206683,11.234147) spline
+  key camera.position 98f (-1.754284,3.162806,11.173119) spline
+  key camera.position 105f (-2.162259,3.107297,11.101384) spline
+  key camera.position 112f (-2.522348,3.041467,11.025147) spline
+  key camera.position 119f (-2.825755,2.966869,10.951311) spline
+  key camera.position 126f (-3.064044,2.885264,10.887044) spline
+  key camera.position 133f (-3.228961,2.798578,10.839276) spline
+  key camera.position 140f (-3.312186,2.708857,10.814135) spline
+  key camera.position 143f (-3.320717,2.67,10.811519) spline
+
+  // 视线随两端摆动，横向小幅跟拍。
+  key camera.aim 1f (-0.359401,1.968,0) spline
+  key camera.aim 4f (-0.403302,1.968,0) spline
+  key camera.aim 8f (-0.410776,1.968,0) spline
+  key camera.aim 12f (-0.359401,1.968,0) spline
+  key camera.aim 16f (-0.256536,1.968,0) spline
+  key camera.aim 20f (-0.116919,1.968,0) spline
+  key camera.aim 24f (0.039448,1.968,0) spline
+  key camera.aim 28f (0.190164,1.968,0) spline
+  key camera.aim 32f (0.313636,1.968,0) spline
+  key camera.aim 36f (0.392175,1.968,0) spline
+  key camera.aim 40f (0.41453,1.968,0) spline
+  key camera.aim 44f (0.377497,1.968,0) spline
+  key camera.aim 48f (0.286383,1.968,0) spline
+  key camera.aim 52f (0.15424,1.968,0) spline
+  key camera.aim 56f (0.0,1.968,0) spline
+  key camera.aim 60f (-0.15424,1.967675,0) spline
+  key camera.aim 64f (-0.286383,1.966144,0) spline
+  key camera.aim 68f (-0.377497,1.963471,0) spline
+  key camera.aim 72f (-0.41453,1.959784,0) spline
+  key camera.aim 76f (-0.392175,1.955209,0) spline
+  key camera.aim 80f (-0.313636,1.949871,0) spline
+  key camera.aim 84f (-0.190164,1.943898,0) spline
+  key camera.aim 88f (-0.039448,1.937417,0) spline
+  key camera.aim 92f (0.116919,1.930552,0) spline
+  key camera.aim 96f (0.256536,1.923432,0) spline
+  key camera.aim 100f (0.359401,1.916182,0) spline
+  key camera.aim 104f (0.410776,1.908929,0) spline
+  key camera.aim 108f (0.403302,1.901799,0) spline
+  key camera.aim 112f (0.338049,1.894919,0) spline
+  key camera.aim 116f (0.224366,1.888415,0) spline
+  key camera.aim 120f (0.078539,1.882413,0) spline
+  key camera.aim 124f (-0.078539,1.877041,0) spline
+  key camera.aim 128f (-0.224366,1.872425,0) spline
+  key camera.aim 132f (-0.338049,1.86869,0) spline
+  key camera.aim 136f (-0.403302,1.865964,0) spline
+  key camera.aim 140f (-0.410776,1.864373,0) spline
+  key camera.aim 142f (-0.392175,1.864042,0) spline
+  key camera.aim 143f (-0.377497,1.864,0) spline
+}

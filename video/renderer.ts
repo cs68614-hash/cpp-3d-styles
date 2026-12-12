@@ -1,3 +1,4 @@
+import { cradleStage } from './cradle.ts'
 import { physical, Textures } from './surfaces.ts'
 import { weather } from './weather.ts'
 import { maritime } from './maritime.ts'
@@ -277,6 +278,8 @@ function buildWorld(world: World, assets: Map<string, GLTF>, textures: Textures)
     })
     details.push(() => sun.dispose())
   }
+  const rig = world.cradle ? cradleStage(world.cradle, world, scene, objects) : undefined
+  if (rig) details.push(rig.dispose)
   const fx =
     world.clouds || world.ocean || world.rain || world.beams || world.snow || world.mist
       ? weather(world, scene, objects)
@@ -313,7 +316,7 @@ function buildWorld(world: World, assets: Map<string, GLTF>, textures: Textures)
     stars?.geometry.dispose()
     stars?.material.dispose()
   }
-  return { scene, stars, objects, update, dispose, fx }
+  return { scene, stars, objects, update, dispose, fx, rig }
 }
 
 export class Projector {
@@ -398,6 +401,7 @@ export class Projector {
       const ctx = times.length === 1 ? output : this.accumulation.getContext('2d', { alpha: false })!
       stage.update(shot.from + local, fps)
       aim(c, stage.objects, shot, local)
+      stage.rig?.update(c, w, h, shot.from + local)
       stage.stars?.position.copy(c.position)
       stage.fx?.prepare(this.gl, c, shot.from + local, fps)
       if (shot.focus || shot.grade || world.beams || world.mist || post) {

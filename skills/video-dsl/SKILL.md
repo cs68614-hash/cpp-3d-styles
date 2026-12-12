@@ -62,6 +62,15 @@ take pass dusk 3s {
 - move ID V [during START END] [EASE], turn ID V ... and resize ID V ... target absolute local position, XYZ degrees and positive scale. Default interval is the whole take, easing smooth. Times can be seconds, frames or percentages of take length. Leave gaps to hold a pose. Order actions by time on each channel and avoid overlap. Do not mix these with scene keys for the same channel.
 - flap ID CYCLES animates a crane across this take. Use positive integers with at least two frames per cycle. title, fade and plate use the .film syntax. See examples/paper-moon.director.
 
+## Optical cradle
+
+See examples/cradle.director for a compact scene, examples/cradle.film for the camera match to study 551 and docs/cradle.zh-CN.md for parameter limits. No plate or models are needed. Use one cradle per scene. Keep its props in the optical stage for reflections.
+
+- cradle count 5 radius 0.644 length 3.096 height 0.984 creates 2–9 suspended spheres at the origin. Length is the pivot-to-centre distance and height is the resting centre above the floor.
+- Optional lines after cradle include swing angle 55.87 contact 23f interval 33f decay 0.133 during 20f 143f, optics left #ff9931 middle #edf3ff glass #e10d26 ior 1.52 and checker #0c0a1c #f6f7f5 size 1.185 reflect 0.134. Each goes on its own line. Contact is a left-to-right handoff on the scene clock.
+- Up to six pyramid #aa15c4 at (-11.65,0,-13.3) radius 3.6 height 5.43 yaw 9.74 statements. Use sky, horizon and a sun.
+- The spline easing is available for camera.position and camera.aim keys in .film. It passes through each key with a velocity estimated from its neighbours.
+
 ## Stock 3D assets
 
 Run `node video/cli.ts assets --json` before choosing models. Use the returned id, dimensions in metres (XYZ), triangle count and command. See examples/street.director and examples/props.director. Props are static GLBs with a ground-centre pivot, so aim at a raised point to frame the body. They use embedded materials. Keep model ID "custom.glb" for user-supplied assets.

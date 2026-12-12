@@ -1,0 +1,23 @@
+director "接力 · 精简运镜" 1024x576 24fps
+
+scene studio {
+  sky #1136ec
+  horizon #fddec7
+  sun key #ffffff 1 at (-0.47,0.862,0.392)
+
+  // 五颗球共用一根横梁。第 23、56、89、122 帧依次交接。
+  cradle count 5 radius 0.644 length 3.096 height 0.984
+  swing angle 55.87 contact 23f interval 33f decay 0.133 during 20f 143f
+  optics left #ff9931 middle #edf3ff glass #e10d26 ior 1.52
+  checker #0c0a1c #f6f7f5 size 1.185 reflect 0.134
+
+  pyramid #aa15c4 at (-11.65,0,-13.3) radius 3.6 height 5.43 yaw 9.7403
+  pyramid #fe3061 at (-6.29,0,-15.45) radius 2.16 height 3.54 yaw 35.5234
+  pyramid #0bcbdf at (11.63,0,-12.52) radius 3.26 height 5.178 yaw 49.2744
+}
+
+take relay studio 6s {
+  frame wide (0,1.94,0) span 12.8 lens 32 yaw 17.65 pitch 5
+  orbit -34.72
+  shutter 114 samples 2
+}

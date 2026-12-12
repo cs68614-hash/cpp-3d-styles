@@ -241,6 +241,46 @@ shot lit bench 1f {
     assert(frame.filter((y) => y > 15).length > 80, entry.id + ' did not render')
   }
   console.log('All ' + takes.length + ' bundled props visible in the decoded MP4')
+  const relay =
+    `film "Seek" 320x180 24fps
+scene rig {
+ sky #1136ec
+ cradle count 5 radius 0.644 length 3.096 height 0.984
+ swing angle 56 contact 23f interval 33f decay 0.1 during 20f 143f
+}
+` +
+    [23, 40, 23]
+      .map(
+        (frame, i) => `shot test${i} rig 1f from ${frame}f {
+  camera (0,2.67,12) aim (0,1.96,0) lens 31
+}`,
+      )
+      .join('\n')
+  writeFileSync(join(dir, 'relay.film'), relay)
+  cli('render', 'relay.film', '-o', 'relay.mp4')
+  const relayFrames = execFileSync(
+    'ffmpeg',
+    ['-v', 'error', '-i', 'relay.mp4', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1'],
+    { cwd: dir },
+  )
+  function ruby(i: number) {
+    let xSum = 0,
+      n = 0
+    for (let y = 42; y < 131; y++)
+      for (let x = 210; x < 308; x++) {
+        const index = (size * i + y * 320 + x) * 3
+        const [red, green, blue] = relayFrames.subarray(index, index + 3)
+        if (red > 90 && red > green * 2 && red > blue * 1.4) {
+          xSum += x
+          n++
+        }
+      }
+    assert(n > 75, 'Missing refractive end sphere')
+    return xSum / n
+  }
+  assert(ruby(1) > ruby(0) + 42)
+  assert(Math.abs(ruby(2) - ruby(0)) < 2)
+  console.log('Optical rig motion and frame-accurate seeking verified')
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

@@ -298,7 +298,7 @@ function highlight() {
   for (const line of lines) {
     const row = document.createElement('div')
     const re =
-      /"(?:\\.|[^"\\])*"|\/\/.*|#[\da-fA-F]{6}|\b(?:story|cut|shadow|pbr|visible|occlusion|environment|intensity|finish|coat|coatRough|tile|albedo|normal|orm|post|exposure|bloom|vignette|grain|snow|mist|ocean|swell|clouds|rain|float|beam|flash|focus|shutter|grade|act|say|look|play|speech|director|cast|take|mood|frame|orbit|push|pull|move|resize|turn|flap|beat|horizon|film|scene|group|mesh|model|prop|key|scatter|shot|mat|sun|ambient|point|sky|camera|title|plate|stars|fade|fog)\b|-?\d+(?:\.\d+)?(?:s|fps|f)?/g
+      /"(?:\\.|[^"\\])*"|\/\/.*|#[\da-fA-F]{6}|\b(?:story|cut|cradle|checker|optics|pyramid|swing|spline|shadow|pbr|visible|occlusion|environment|intensity|finish|coat|coatRough|tile|albedo|normal|orm|post|exposure|bloom|vignette|grain|snow|mist|ocean|swell|clouds|rain|float|beam|flash|focus|shutter|grade|act|say|look|play|speech|director|cast|take|mood|frame|orbit|push|pull|move|resize|turn|flap|beat|horizon|film|scene|group|mesh|model|prop|key|scatter|shot|mat|sun|ambient|point|sky|camera|title|plate|stars|fade|fog)\b|-?\d+(?:\.\d+)?(?:s|fps|f)?/g
     let index = 0
     for (const m of line.matchAll(re)) {
       row.append(line.slice(index, m.index))
