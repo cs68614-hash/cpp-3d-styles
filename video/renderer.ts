@@ -5,6 +5,7 @@ import { maritime } from './maritime.ts'
 import { aim, pose } from './framing.ts'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { drawScore, drawPunch } from './broadcast.ts'
 import { animator, exposureTimes, Lens } from './cinema.ts'
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
@@ -459,8 +460,13 @@ export class Projector {
     ctx.save()
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
+    if (shot.score) drawScore(ctx, shot.score, local, fps, w, h)
     for (const title of shot.titles) {
       if (local < title.start || local >= title.end) continue
+      if (title.punch) {
+        drawPunch(ctx, title, local, fps, w, h)
+        continue
+      }
       const ramp = Math.min(Math.round(fps * 0.25), Math.floor((title.end - title.start) / 3))
       ctx.globalAlpha = Math.min(
         1,

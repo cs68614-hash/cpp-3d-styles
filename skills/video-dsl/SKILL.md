@@ -7,6 +7,10 @@ description: Write, check, preview and render .story, .director and .film script
 
 Work at the repository root. For a script-only response return plain source in the requested language. Do not invent syntax or asset files. For a production request plan the beats in seconds, then write the script, check it, render proof frames around cuts, refine and export. Keep the editable script alongside the result. For new C++ study designs see the separate code-to-video-cpp workflow.
 
+## Challenge edits
+
+See examples/ring.json and run `node examples/ring.ts examples/ring.json > out/show.film` after creating out/. The same scene continues with explicit shot offsets. Inside a shot `score 2 of 12 remaining 96f` displays active teams and a countdown. The remaining time must cover the shot. Use `punch "FINAL" 0f 24f at 0.5 0.81 size 0.1 #ffec48` for animated display text. Match narration and camera positions to the chosen finalists. [Audio and export](../../docs/ring.zh-CN.md).
+
 ## Reverse a local clip
 
 Run `node video/cli.ts reverse clip.mp4 -o output/new-name --verify --json`. Inspect keyframes.jpg and analysis.json before editing scene.film. Treat assumed fields and Vision labels as hypotheses. Compare the left source with the right render in compare.mp4, preserve observed shot boundaries and match the largest silhouette first. Check and re-render under a new name. Only the calibrated five-ball study has automatic camera refinement. See [import details](../../docs/reverse.zh-CN.md).

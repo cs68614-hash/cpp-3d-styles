@@ -1,0 +1,1045 @@
+film "最后一圈" 1152x648 24fps
+
+scene grove {
+  sky #749ec4
+  horizon #ffda9a
+  fog 0.012
+  environment "kiara_1_dawn.hdr" intensity 0.47 rotate 130
+  ambient 0.55
+  sun keylight #ffdbaf 3.2 at (-18,24,10)
+  shadow keylight span 36
+  sun rim #c1e1ff 1.6 at (3,4,-10)
+  post exposure 0.04 bloom 0.14 vignette 0.21 grain 0.018
+  mat stone #a6b1bc pbr concrete_wall_004 tile 8
+  mat iron #243441 metal 0.66 rough 0.32
+  mat shell #f5f8ff metal 0.22 rough 0.26
+  mat face #071326 metal 0.56 rough 0.16
+  mat floor #485566 pbr asphalt_02 tile 8
+  mat red #ff1718 glow 3
+  mat gold #ffae20 metal 0.73 rough 0.25 glow 0.28
+  mat led #aaffff glow 3
+  mat lime #e1ff54 glow 1.2
+  mat stripe #ffd943
+  mat shadeMat #0c1723
+  mesh land plane floor at (0,-0.55,0) rotate (-90,0,0) scale (100,100,1)
+  mesh stage cylinder stone at (0,-0.32,0) scale (13.5,0.6,13.5)
+  mesh pitch cylinder floor at (0,-0.02,0) scale (12.6,0.04,12.6)
+  mesh edge torus stripe at (0,0,0) rotate (90,0,0) scale (12.9,12.9,1)
+  mesh safe torus red at (0,0.18,0) rotate (90,0,0) scale (11.9,11.9,6)
+  key safe.scale 132f (11.9,11.9,6) smooth
+  key safe.scale 199f (7.6,7.6,6) smooth
+  key safe.scale 246f (7.6,7.6,6) smooth
+  key safe.scale 307f (4.6,4.6,6) smooth
+  key safe.scale 354f (4.6,4.6,6) smooth
+  key safe.scale 403f (2.85,2.85,6) smooth
+  key safe.scale 422f (0.01,0.01,0.01) smooth
+  prop tree0 tree_small_02 at (0,-0.65,20) rotate (0,0,0) scale (1.9,1.9,1.9)
+  group rim0 at (0,0,13.25) rotate (0,0,0)
+  mesh curb0 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim0
+  mesh mark0 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim0
+  prop tree1 tree_small_02 at (5.9528,-0.65,22.2163) rotate (0,45,0) scale (1.5789,1.5789,1.5789)
+  group rim1 at (3.4294,0,12.7985) rotate (0,15,0)
+  mesh curb1 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim1
+  mesh mark1 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim1
+  group light1 at (4.1411,0,15.4548) rotate (0,15,0)
+  mesh tower1 box iron at (0,2,0) scale (0.24,5,0.24) parent light1
+  mesh flood1 box iron at (0,4.6,0) scale (2.5,1.1,0.35) parent light1
+  mesh lights1x0 box led at (-0.96,4.36,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light1
+  mesh lights1x1 box led at (-0.96,4.84,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light1
+  prop tree2 tree_small_02 at (13,-0.65,22.5167) rotate (0,90,0) scale (2.4804,2.4804,2.4804)
+  group rim2 at (6.625,0,11.4748) rotate (0,30,0)
+  mesh curb2 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim2
+  mesh mark2 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim2
+  prop tree3 tree_small_02 at (14.1421,-0.65,14.1421) rotate (0,135,0) scale (1.1721,1.1721,1.1721)
+  group rim3 at (9.3692,0,9.3692) rotate (0,45,0)
+  mesh curb3 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim3
+  mesh mark3 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim3
+  group light3 at (11.3137,0,11.3137) rotate (0,45,0)
+  mesh tower3 box iron at (0,2,0) scale (0.24,5,0.24) parent light3
+  mesh flood3 box iron at (0,4.6,0) scale (2.5,1.1,0.35) parent light3
+  mesh lights3x0 box led at (-0.96,4.36,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light3
+  mesh lights3x1 box led at (-0.96,4.84,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light3
+  prop tree4 tree_small_02 at (19.9186,-0.65,11.5) rotate (0,180,0) scale (2.6352,2.6352,2.6352)
+  group rim4 at (11.4748,0,6.625) rotate (0,60,0)
+  mesh curb4 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim4
+  mesh mark4 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim4
+  prop tree5 tree_small_02 at (25.1141,-0.65,6.7293) rotate (0,225,0) scale (1.2991,1.2991,1.2991)
+  group rim5 at (12.7985,0,3.4294) rotate (0,75,0)
+  mesh curb5 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim5
+  mesh mark5 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim5
+  group light5 at (15.4548,0,4.1411) rotate (0,75,0)
+  mesh tower5 box iron at (0,2,0) scale (0.24,5,0.24) parent light5
+  mesh flood5 box iron at (0,4.6,0) scale (2.5,1.1,0.35) parent light5
+  mesh lights5x0 box led at (-0.96,4.36,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light5
+  mesh lights5x1 box led at (-0.96,4.84,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light5
+  prop tree6 tree_small_02 at (20,-0.65,0) rotate (0,270,0) scale (2.2508,2.2508,2.2508)
+  group rim6 at (13.25,0,0) rotate (0,90,0)
+  mesh curb6 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim6
+  mesh mark6 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim6
+  prop tree7 tree_small_02 at (22.2163,-0.65,-5.9528) rotate (0,315,0) scale (1.8668,1.8668,1.8668)
+  group rim7 at (12.7985,0,-3.4294) rotate (0,105,0)
+  mesh curb7 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim7
+  mesh mark7 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim7
+  group light7 at (15.4548,0,-4.1411) rotate (0,105,0)
+  mesh tower7 box iron at (0,2,0) scale (0.24,5,0.24) parent light7
+  mesh flood7 box iron at (0,4.6,0) scale (2.5,1.1,0.35) parent light7
+  mesh lights7x0 box led at (-0.96,4.36,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light7
+  mesh lights7x1 box led at (-0.96,4.84,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light7
+  prop tree8 tree_small_02 at (22.5167,-0.65,-13) rotate (0,360,0) scale (1.6091,1.6091,1.6091)
+  group rim8 at (11.4748,0,-6.625) rotate (0,120,0)
+  mesh curb8 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim8
+  mesh mark8 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim8
+  prop tree9 tree_small_02 at (14.1421,-0.65,-14.1421) rotate (0,405,0) scale (2.4588,2.4588,2.4588)
+  group rim9 at (9.3692,0,-9.3692) rotate (0,135,0)
+  mesh curb9 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim9
+  mesh mark9 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim9
+  group light9 at (11.3137,0,-11.3137) rotate (0,135,0)
+  mesh tower9 box iron at (0,2,0) scale (0.24,5,0.24) parent light9
+  mesh flood9 box iron at (0,4.6,0) scale (2.5,1.1,0.35) parent light9
+  mesh lights9x0 box led at (-0.96,4.36,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light9
+  mesh lights9x1 box led at (-0.96,4.84,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light9
+  prop tree10 tree_small_02 at (11.5,-0.65,-19.9186) rotate (0,450,0) scale (1.1808,1.1808,1.1808)
+  group rim10 at (6.625,0,-11.4748) rotate (0,150,0)
+  mesh curb10 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim10
+  mesh mark10 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim10
+  prop tree11 tree_small_02 at (6.7293,-0.65,-25.1141) rotate (0,495,0) scale (2.641,2.641,2.641)
+  group rim11 at (3.4294,0,-12.7985) rotate (0,165,0)
+  mesh curb11 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim11
+  mesh mark11 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim11
+  group light11 at (4.1411,0,-15.4548) rotate (0,165,0)
+  mesh tower11 box iron at (0,2,0) scale (0.24,5,0.24) parent light11
+  mesh flood11 box iron at (0,4.6,0) scale (2.5,1.1,0.35) parent light11
+  mesh lights11x0 box led at (-0.96,4.36,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light11
+  mesh lights11x1 box led at (-0.96,4.84,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light11
+  prop tree12 tree_small_02 at (0,-0.65,-20) rotate (0,540,0) scale (1.2799,1.2799,1.2799)
+  group rim12 at (0,0,-13.25) rotate (0,180,0)
+  mesh curb12 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim12
+  mesh mark12 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim12
+  prop tree13 tree_small_02 at (-5.9528,-0.65,-22.2163) rotate (0,585,0) scale (2.2798,2.2798,2.2798)
+  group rim13 at (-3.4294,0,-12.7985) rotate (0,195,0)
+  mesh curb13 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim13
+  mesh mark13 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim13
+  group light13 at (-4.1411,0,-15.4548) rotate (0,195,0)
+  mesh tower13 box iron at (0,2,0) scale (0.24,5,0.24) parent light13
+  mesh flood13 box iron at (0,4.6,0) scale (2.5,1.1,0.35) parent light13
+  mesh lights13x0 box led at (-0.96,4.36,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light13
+  mesh lights13x1 box led at (-0.96,4.84,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light13
+  prop tree14 tree_small_02 at (-13,-0.65,-22.5167) rotate (0,630,0) scale (1.8337,1.8337,1.8337)
+  group rim14 at (-6.625,0,-11.4748) rotate (0,210,0)
+  mesh curb14 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim14
+  mesh mark14 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim14
+  prop tree15 tree_small_02 at (-14.1421,-0.65,-14.1421) rotate (0,675,0) scale (1.64,1.64,1.64)
+  group rim15 at (-9.3692,0,-9.3692) rotate (0,225,0)
+  mesh curb15 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim15
+  mesh mark15 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim15
+  group light15 at (-11.3137,0,-11.3137) rotate (0,225,0)
+  mesh tower15 box iron at (0,2,0) scale (0.24,5,0.24) parent light15
+  mesh flood15 box iron at (0,4.6,0) scale (2.5,1.1,0.35) parent light15
+  mesh lights15x0 box led at (-0.96,4.36,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light15
+  mesh lights15x1 box led at (-0.96,4.84,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light15
+  prop tree16 tree_small_02 at (-19.9186,-0.65,-11.5) rotate (0,720,0) scale (2.4362,2.4362,2.4362)
+  group rim16 at (-11.4748,0,-6.625) rotate (0,240,0)
+  mesh curb16 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim16
+  mesh mark16 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim16
+  prop tree17 tree_small_02 at (-25.1141,-0.65,-6.7293) rotate (0,765,0) scale (1.1909,1.1909,1.1909)
+  group rim17 at (-12.7985,0,-3.4294) rotate (0,255,0)
+  mesh curb17 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim17
+  mesh mark17 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim17
+  group light17 at (-15.4548,0,-4.1411) rotate (0,255,0)
+  mesh tower17 box iron at (0,2,0) scale (0.24,5,0.24) parent light17
+  mesh flood17 box iron at (0,4.6,0) scale (2.5,1.1,0.35) parent light17
+  mesh lights17x0 box led at (-0.96,4.36,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light17
+  mesh lights17x1 box led at (-0.96,4.84,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light17
+  prop tree18 tree_small_02 at (-20,-0.65,0) rotate (0,810,0) scale (2.6454,2.6454,2.6454)
+  group rim18 at (-13.25,0,0) rotate (0,270,0)
+  mesh curb18 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim18
+  mesh mark18 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim18
+  prop tree19 tree_small_02 at (-22.2163,-0.65,5.9528) rotate (0,855,0) scale (1.2618,1.2618,1.2618)
+  group rim19 at (-12.7985,0,3.4294) rotate (0,285,0)
+  mesh curb19 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim19
+  mesh mark19 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim19
+  group light19 at (-15.4548,0,4.1411) rotate (0,285,0)
+  mesh tower19 box iron at (0,2,0) scale (0.24,5,0.24) parent light19
+  mesh flood19 box iron at (0,4.6,0) scale (2.5,1.1,0.35) parent light19
+  mesh lights19x0 box led at (-0.96,4.36,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light19
+  mesh lights19x1 box led at (-0.96,4.84,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light19
+  prop tree20 tree_small_02 at (-22.5167,-0.65,13) rotate (0,900,0) scale (2.308,2.308,2.308)
+  group rim20 at (-11.4748,0,6.625) rotate (0,300,0)
+  mesh curb20 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim20
+  mesh mark20 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim20
+  prop tree21 tree_small_02 at (-14.1421,-0.65,14.1421) rotate (0,945,0) scale (1.8008,1.8008,1.8008)
+  group rim21 at (-9.3692,0,9.3692) rotate (0,315,0)
+  mesh curb21 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim21
+  mesh mark21 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim21
+  group light21 at (-11.3137,0,11.3137) rotate (0,315,0)
+  mesh tower21 box iron at (0,2,0) scale (0.24,5,0.24) parent light21
+  mesh flood21 box iron at (0,4.6,0) scale (2.5,1.1,0.35) parent light21
+  mesh lights21x0 box led at (-0.96,4.36,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light21
+  mesh lights21x1 box led at (-0.96,4.84,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light21
+  prop tree22 tree_small_02 at (-11.5,-0.65,19.9186) rotate (0,990,0) scale (1.6713,1.6713,1.6713)
+  group rim22 at (-6.625,0,11.4748) rotate (0,330,0)
+  mesh curb22 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim22
+  mesh mark22 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim22
+  prop tree23 tree_small_02 at (-6.7293,-0.65,25.1141) rotate (0,1035,0) scale (2.4125,2.4125,2.4125)
+  group rim23 at (-3.4294,0,12.7985) rotate (0,345,0)
+  mesh curb23 box iron at (0,0.1,0) scale (3.37,0.32,0.5) parent rim23
+  mesh mark23 box lime at (-1.25,0.266,0) scale (0.18,0.01,0.4) repeat 7 step (0.36,0,0) parent rim23
+  group light23 at (-4.1411,0,15.4548) rotate (0,345,0)
+  mesh tower23 box iron at (0,2,0) scale (0.24,5,0.24) parent light23
+  mesh flood23 box iron at (0,4.6,0) scale (2.5,1.1,0.35) parent light23
+  mesh lights23x0 box led at (-0.96,4.36,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light23
+  mesh lights23x1 box led at (-0.96,4.84,-0.19) scale (0.38,0.36,0.1) repeat 5 step (0.48,0,0) parent light23
+  group vault
+  mesh base cylinder iron at (0,0.35,0) scale (1.13,0.7,1.13) parent vault
+  mesh band cylinder lime at (0,0.62,0) scale (1.15,0.08,1.15) parent vault
+  mesh slab cylinder gold at (0,0.73,0) scale (0.97,0.08,0.97) parent vault
+  group ingot0 at (0,0.9,0) rotate (0,0,0) parent vault
+  mesh stack0 roundbox gold at (-0.51,0,0) scale (0.48,0.25,0.95) repeat 3 step (0.51,0,0) parent ingot0
+  group ingot1 at (0,1.16,0) rotate (0,32,0) parent vault
+  mesh stack1 roundbox gold at (-0.51,0,0) scale (0.48,0.25,0.95) repeat 3 step (0.51,0,0) parent ingot1
+  group ingot2 at (0,1.42,0) rotate (0,64,0) parent vault
+  mesh stack2 roundbox gold at (-0.51,0,0) scale (0.48,0.25,0.95) repeat 3 step (0.51,0,0) parent ingot2
+  group ingot3 at (0,1.68,0) rotate (0,96,0) parent vault
+  mesh stack3 roundbox gold at (-0.51,0,0) scale (0.48,0.25,0.95) repeat 3 step (0.51,0,0) parent ingot3
+  key vault.rotation 492f (0,420,0) linear
+  key vault.position 408f (0,0,0) smooth
+  key vault.position 432f (1.3,0.45,0) smooth
+  mat team0Paint #ff650d metal 0.22 rough 0.29 glow 0.14
+  group team0 at (5,1.27,8.6603) rotate (0,30,0)
+  mesh pad0 cylinder team0Paint at (5,0.06,8.6603) scale (1.22,0.12,1.22)
+  group track0 rotate (0,30,0)
+  mesh lane0 box team0Paint at (0,0.009,3.35) scale (0.1,0.012,0.57) repeat 6 step (0,0,1) parent track0
+  mesh team0Head roundbox team0Paint at (0,0.3,0) scale (1.63,1.21,1.28) parent team0
+  mesh team0Visor roundbox face at (0,0.32,0.507) scale (1.44,0.81,0.44) parent team0
+  mesh team0Suit roundbox shell at (0,-0.54,0) scale (0.96,0.69,0.78) parent team0
+  mesh team0Chest roundbox team0Paint at (0,-0.53,0.35) scale (0.65,0.38,0.16) parent team0
+  mesh team0Collar cylinder iron at (0,-0.31,0) scale (0.41,0.2,0.41) parent team0
+  mesh team0Jet cylinder led at (0,-0.95,0) scale (0.28,0.12,0.28) parent team0
+  mesh team0Aerial cylinder iron at (0.44,1,0) scale (0.045,0.36,0.045) parent team0
+  mesh team0Bulb oval lime at (0.44,1.22,0) scale (0.1,0.1,0.1) parent team0
+  mesh team0EyeL oval led at (-0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team0
+  mesh team0EarL roundbox shell at (-0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team0
+  mesh team0ArmL roundbox team0Paint at (-0.68,-0.56,0) scale (0.31,0.56,0.47) parent team0
+  mesh team0EyeR oval led at (0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team0
+  mesh team0EarR roundbox shell at (0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team0
+  mesh team0ArmR roundbox team0Paint at (0.68,-0.56,0) scale (0.31,0.56,0.47) parent team0
+  key team0.position 132f (5,1.27,8.6603) smooth
+  key team0.rotation 132f (0,30,0) smooth
+  key team0.rotation 143f (-14,30,8) smooth
+  key team0.position 194f (3.235,1.44,5.6032) smooth
+  key team0.position 204f (3.235,1.27,5.6032) smooth
+  key team0.rotation 204f (0,30,0) smooth
+  key team0.position 246f (3.235,1.27,5.6032) smooth
+  key team0.rotation 246f (0,30,0) smooth
+  key team0.rotation 257f (-14,30,8) smooth
+  key team0.position 302f (1.735,1.44,3.0051) smooth
+  key team0.position 312f (1.735,1.27,3.0051) smooth
+  key team0.rotation 312f (0,30,0) smooth
+  key team0.position 354f (1.735,1.27,3.0051) smooth
+  key team0.rotation 354f (0,30,0) smooth
+  key team0.rotation 365f (-14,30,8) smooth
+  key team0.position 398f (0.86,1.44,1.4896) smooth
+  key team0.position 408f (0.86,1.27,1.4896) smooth
+  key team0.rotation 408f (0,30,0) smooth
+  key team0.position 438f (-1.15,1.32,0.42) smooth
+  key team0.rotation 438f (0,380,0) smooth
+  key team0.position 460f (-1.15,1.78,0.42) smooth
+  key team0.position 492f (-1.15,1.43,0.42) smooth
+  key team0.rotation 492f (0,333,0) smooth
+  mat team1Paint #ff2757 metal 0.22 rough 0.29 glow 0.14
+  group team1 at (8.6603,1.27,5) rotate (0,60,0)
+  mesh pad1 cylinder team1Paint at (8.6603,0.06,5) scale (1.22,0.12,1.22)
+  group track1 rotate (0,60,0)
+  mesh lane1 box team1Paint at (0,0.009,3.35) scale (0.1,0.012,0.57) repeat 6 step (0,0,1) parent track1
+  mesh team1Head roundbox team1Paint at (0,0.3,0) scale (1.63,1.21,1.28) parent team1
+  mesh team1Visor roundbox face at (0,0.32,0.507) scale (1.44,0.81,0.44) parent team1
+  mesh team1Suit roundbox shell at (0,-0.54,0) scale (0.96,0.69,0.78) parent team1
+  mesh team1Chest roundbox team1Paint at (0,-0.53,0.35) scale (0.65,0.38,0.16) parent team1
+  mesh team1Collar cylinder iron at (0,-0.31,0) scale (0.41,0.2,0.41) parent team1
+  mesh team1Jet cylinder led at (0,-0.95,0) scale (0.28,0.12,0.28) parent team1
+  mesh team1Aerial cylinder iron at (0.44,1,0) scale (0.045,0.36,0.045) parent team1
+  mesh team1Bulb oval lime at (0.44,1.22,0) scale (0.1,0.1,0.1) parent team1
+  mesh team1EyeL oval led at (-0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team1
+  mesh team1EarL roundbox shell at (-0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team1
+  mesh team1ArmL roundbox team1Paint at (-0.68,-0.56,0) scale (0.31,0.56,0.47) parent team1
+  mesh team1EyeR oval led at (0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team1
+  mesh team1EarR roundbox shell at (0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team1
+  mesh team1ArmR roundbox team1Paint at (0.68,-0.56,0) scale (0.31,0.56,0.47) parent team1
+  key team1.position 132f (8.6603,1.27,5) smooth
+  key team1.rotation 132f (0,60,0) smooth
+  key team1.rotation 143f (-14,60,-17) smooth
+  key team1.position 192f (7.621,1.42,4.4) smooth
+  key team1.position 204f (7.621,0.15,4.4) in
+  key team1.scale 194f (1,1,1) smooth
+  key team1.scale 204f (0.001,0.001,0.001) in
+  key team1.rotation 204f (-45,60,50) smooth
+  mat team2Paint #32dffc metal 0.22 rough 0.29 glow 0.14
+  group team2 at (10,1.27,0) rotate (0,90,0)
+  mesh pad2 cylinder team2Paint at (10,0.06,0) scale (1.22,0.12,1.22)
+  group track2 rotate (0,90,0)
+  mesh lane2 box team2Paint at (0,0.009,3.35) scale (0.1,0.012,0.57) repeat 6 step (0,0,1) parent track2
+  mesh team2Head roundbox team2Paint at (0,0.3,0) scale (1.63,1.21,1.28) parent team2
+  mesh team2Visor roundbox face at (0,0.32,0.507) scale (1.44,0.81,0.44) parent team2
+  mesh team2Suit roundbox shell at (0,-0.54,0) scale (0.96,0.69,0.78) parent team2
+  mesh team2Chest roundbox team2Paint at (0,-0.53,0.35) scale (0.65,0.38,0.16) parent team2
+  mesh team2Collar cylinder iron at (0,-0.31,0) scale (0.41,0.2,0.41) parent team2
+  mesh team2Jet cylinder led at (0,-0.95,0) scale (0.28,0.12,0.28) parent team2
+  mesh team2Aerial cylinder iron at (0.44,1,0) scale (0.045,0.36,0.045) parent team2
+  mesh team2Bulb oval lime at (0.44,1.22,0) scale (0.1,0.1,0.1) parent team2
+  mesh team2EyeL oval led at (-0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team2
+  mesh team2EarL roundbox shell at (-0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team2
+  mesh team2ArmL roundbox team2Paint at (-0.68,-0.56,0) scale (0.31,0.56,0.47) parent team2
+  mesh team2EyeR oval led at (0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team2
+  mesh team2EarR roundbox shell at (0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team2
+  mesh team2ArmR roundbox team2Paint at (0.68,-0.56,0) scale (0.31,0.56,0.47) parent team2
+  key team2.position 132f (10,1.27,0) smooth
+  key team2.rotation 132f (0,90,0) smooth
+  key team2.rotation 143f (-14,90,8) smooth
+  key team2.position 194f (6.47,1.44,0) smooth
+  key team2.position 204f (6.47,1.27,0) smooth
+  key team2.rotation 204f (0,90,0) smooth
+  key team2.position 246f (6.47,1.27,0) smooth
+  key team2.rotation 246f (0,90,0) smooth
+  key team2.rotation 257f (-14,90,-17) smooth
+  key team2.position 300f (5.535,1.42,0) smooth
+  key team2.position 312f (5.535,0.15,0) in
+  key team2.scale 302f (1,1,1) smooth
+  key team2.scale 312f (0.001,0.001,0.001) in
+  key team2.rotation 312f (-45,90,50) smooth
+  mat team3Paint #ffcd25 metal 0.22 rough 0.29 glow 0.14
+  group team3 at (8.6603,1.27,-5) rotate (0,120,0)
+  mesh pad3 cylinder team3Paint at (8.6603,0.06,-5) scale (1.22,0.12,1.22)
+  group track3 rotate (0,120,0)
+  mesh lane3 box team3Paint at (0,0.009,3.35) scale (0.1,0.012,0.57) repeat 6 step (0,0,1) parent track3
+  mesh team3Head roundbox team3Paint at (0,0.3,0) scale (1.63,1.21,1.28) parent team3
+  mesh team3Visor roundbox face at (0,0.32,0.507) scale (1.44,0.81,0.44) parent team3
+  mesh team3Suit roundbox shell at (0,-0.54,0) scale (0.96,0.69,0.78) parent team3
+  mesh team3Chest roundbox team3Paint at (0,-0.53,0.35) scale (0.65,0.38,0.16) parent team3
+  mesh team3Collar cylinder iron at (0,-0.31,0) scale (0.41,0.2,0.41) parent team3
+  mesh team3Jet cylinder led at (0,-0.95,0) scale (0.28,0.12,0.28) parent team3
+  mesh team3Aerial cylinder iron at (0.44,1,0) scale (0.045,0.36,0.045) parent team3
+  mesh team3Bulb oval lime at (0.44,1.22,0) scale (0.1,0.1,0.1) parent team3
+  mesh team3EyeL oval led at (-0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team3
+  mesh team3EarL roundbox shell at (-0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team3
+  mesh team3ArmL roundbox team3Paint at (-0.68,-0.56,0) scale (0.31,0.56,0.47) parent team3
+  mesh team3EyeR oval led at (0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team3
+  mesh team3EarR roundbox shell at (0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team3
+  mesh team3ArmR roundbox team3Paint at (0.68,-0.56,0) scale (0.31,0.56,0.47) parent team3
+  key team3.position 132f (8.6603,1.27,-5) smooth
+  key team3.rotation 132f (0,120,0) smooth
+  key team3.rotation 143f (-14,120,-17) smooth
+  key team3.position 192f (7.621,1.42,-4.4) smooth
+  key team3.position 204f (7.621,0.15,-4.4) in
+  key team3.scale 194f (1,1,1) smooth
+  key team3.scale 204f (0.001,0.001,0.001) in
+  key team3.rotation 204f (-45,120,50) smooth
+  mat team4Paint #9b64ff metal 0.22 rough 0.29 glow 0.14
+  group team4 at (5,1.27,-8.6603) rotate (0,150,0)
+  mesh pad4 cylinder team4Paint at (5,0.06,-8.6603) scale (1.22,0.12,1.22)
+  group track4 rotate (0,150,0)
+  mesh lane4 box team4Paint at (0,0.009,3.35) scale (0.1,0.012,0.57) repeat 6 step (0,0,1) parent track4
+  mesh team4Head roundbox team4Paint at (0,0.3,0) scale (1.63,1.21,1.28) parent team4
+  mesh team4Visor roundbox face at (0,0.32,0.507) scale (1.44,0.81,0.44) parent team4
+  mesh team4Suit roundbox shell at (0,-0.54,0) scale (0.96,0.69,0.78) parent team4
+  mesh team4Chest roundbox team4Paint at (0,-0.53,0.35) scale (0.65,0.38,0.16) parent team4
+  mesh team4Collar cylinder iron at (0,-0.31,0) scale (0.41,0.2,0.41) parent team4
+  mesh team4Jet cylinder led at (0,-0.95,0) scale (0.28,0.12,0.28) parent team4
+  mesh team4Aerial cylinder iron at (0.44,1,0) scale (0.045,0.36,0.045) parent team4
+  mesh team4Bulb oval lime at (0.44,1.22,0) scale (0.1,0.1,0.1) parent team4
+  mesh team4EyeL oval led at (-0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team4
+  mesh team4EarL roundbox shell at (-0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team4
+  mesh team4ArmL roundbox team4Paint at (-0.68,-0.56,0) scale (0.31,0.56,0.47) parent team4
+  mesh team4EyeR oval led at (0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team4
+  mesh team4EarR roundbox shell at (0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team4
+  mesh team4ArmR roundbox team4Paint at (0.68,-0.56,0) scale (0.31,0.56,0.47) parent team4
+  key team4.position 132f (5,1.27,-8.6603) smooth
+  key team4.rotation 132f (0,150,0) smooth
+  key team4.rotation 143f (-14,150,8) smooth
+  key team4.position 194f (3.235,1.44,-5.6032) smooth
+  key team4.position 204f (3.235,1.27,-5.6032) smooth
+  key team4.rotation 204f (0,150,0) smooth
+  key team4.position 246f (3.235,1.27,-5.6032) smooth
+  key team4.rotation 246f (0,150,0) smooth
+  key team4.rotation 257f (-14,150,-17) smooth
+  key team4.position 300f (2.7675,1.42,-4.7935) smooth
+  key team4.position 312f (2.7675,0.15,-4.7935) in
+  key team4.scale 302f (1,1,1) smooth
+  key team4.scale 312f (0.001,0.001,0.001) in
+  key team4.rotation 312f (-45,150,50) smooth
+  mat team5Paint #42ef7c metal 0.22 rough 0.29 glow 0.14
+  group team5 at (0,1.27,-10) rotate (0,180,0)
+  mesh pad5 cylinder team5Paint at (0,0.06,-10) scale (1.22,0.12,1.22)
+  group track5 rotate (0,180,0)
+  mesh lane5 box team5Paint at (0,0.009,3.35) scale (0.1,0.012,0.57) repeat 6 step (0,0,1) parent track5
+  mesh team5Head roundbox team5Paint at (0,0.3,0) scale (1.63,1.21,1.28) parent team5
+  mesh team5Visor roundbox face at (0,0.32,0.507) scale (1.44,0.81,0.44) parent team5
+  mesh team5Suit roundbox shell at (0,-0.54,0) scale (0.96,0.69,0.78) parent team5
+  mesh team5Chest roundbox team5Paint at (0,-0.53,0.35) scale (0.65,0.38,0.16) parent team5
+  mesh team5Collar cylinder iron at (0,-0.31,0) scale (0.41,0.2,0.41) parent team5
+  mesh team5Jet cylinder led at (0,-0.95,0) scale (0.28,0.12,0.28) parent team5
+  mesh team5Aerial cylinder iron at (0.44,1,0) scale (0.045,0.36,0.045) parent team5
+  mesh team5Bulb oval lime at (0.44,1.22,0) scale (0.1,0.1,0.1) parent team5
+  mesh team5EyeL oval led at (-0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team5
+  mesh team5EarL roundbox shell at (-0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team5
+  mesh team5ArmL roundbox team5Paint at (-0.68,-0.56,0) scale (0.31,0.56,0.47) parent team5
+  mesh team5EyeR oval led at (0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team5
+  mesh team5EarR roundbox shell at (0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team5
+  mesh team5ArmR roundbox team5Paint at (0.68,-0.56,0) scale (0.31,0.56,0.47) parent team5
+  key team5.position 132f (0,1.27,-10) smooth
+  key team5.rotation 132f (0,180,0) smooth
+  key team5.rotation 143f (-14,180,-17) smooth
+  key team5.position 192f (0,1.42,-8.8) smooth
+  key team5.position 204f (0,0.15,-8.8) in
+  key team5.scale 194f (1,1,1) smooth
+  key team5.scale 204f (0.001,0.001,0.001) in
+  key team5.rotation 204f (-45,180,50) smooth
+  mat team6Paint #ff3396 metal 0.22 rough 0.29 glow 0.14
+  group team6 at (-5,1.27,-8.6603) rotate (0,210,0)
+  mesh pad6 cylinder team6Paint at (-5,0.06,-8.6603) scale (1.22,0.12,1.22)
+  group track6 rotate (0,210,0)
+  mesh lane6 box team6Paint at (0,0.009,3.35) scale (0.1,0.012,0.57) repeat 6 step (0,0,1) parent track6
+  mesh team6Head roundbox team6Paint at (0,0.3,0) scale (1.63,1.21,1.28) parent team6
+  mesh team6Visor roundbox face at (0,0.32,0.507) scale (1.44,0.81,0.44) parent team6
+  mesh team6Suit roundbox shell at (0,-0.54,0) scale (0.96,0.69,0.78) parent team6
+  mesh team6Chest roundbox team6Paint at (0,-0.53,0.35) scale (0.65,0.38,0.16) parent team6
+  mesh team6Collar cylinder iron at (0,-0.31,0) scale (0.41,0.2,0.41) parent team6
+  mesh team6Jet cylinder led at (0,-0.95,0) scale (0.28,0.12,0.28) parent team6
+  mesh team6Aerial cylinder iron at (0.44,1,0) scale (0.045,0.36,0.045) parent team6
+  mesh team6Bulb oval lime at (0.44,1.22,0) scale (0.1,0.1,0.1) parent team6
+  mesh team6EyeL oval led at (-0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team6
+  mesh team6EarL roundbox shell at (-0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team6
+  mesh team6ArmL roundbox team6Paint at (-0.68,-0.56,0) scale (0.31,0.56,0.47) parent team6
+  mesh team6EyeR oval led at (0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team6
+  mesh team6EarR roundbox shell at (0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team6
+  mesh team6ArmR roundbox team6Paint at (0.68,-0.56,0) scale (0.31,0.56,0.47) parent team6
+  key team6.position 132f (-5,1.27,-8.6603) smooth
+  key team6.rotation 132f (0,210,0) smooth
+  key team6.rotation 143f (-14,210,8) smooth
+  key team6.position 194f (-3.235,1.44,-5.6032) smooth
+  key team6.position 204f (-3.235,1.27,-5.6032) smooth
+  key team6.rotation 204f (0,210,0) smooth
+  key team6.position 246f (-3.235,1.27,-5.6032) smooth
+  key team6.rotation 246f (0,210,0) smooth
+  key team6.rotation 257f (-14,210,-17) smooth
+  key team6.position 300f (-2.7675,1.42,-4.7935) smooth
+  key team6.position 312f (-2.7675,0.15,-4.7935) in
+  key team6.scale 302f (1,1,1) smooth
+  key team6.scale 312f (0.001,0.001,0.001) in
+  key team6.rotation 312f (-45,210,50) smooth
+  mat team7Paint #76ffe0 metal 0.22 rough 0.29 glow 0.14
+  group team7 at (-8.6603,1.27,-5) rotate (0,240,0)
+  mesh pad7 cylinder team7Paint at (-8.6603,0.06,-5) scale (1.22,0.12,1.22)
+  group track7 rotate (0,240,0)
+  mesh lane7 box team7Paint at (0,0.009,3.35) scale (0.1,0.012,0.57) repeat 6 step (0,0,1) parent track7
+  mesh team7Head roundbox team7Paint at (0,0.3,0) scale (1.63,1.21,1.28) parent team7
+  mesh team7Visor roundbox face at (0,0.32,0.507) scale (1.44,0.81,0.44) parent team7
+  mesh team7Suit roundbox shell at (0,-0.54,0) scale (0.96,0.69,0.78) parent team7
+  mesh team7Chest roundbox team7Paint at (0,-0.53,0.35) scale (0.65,0.38,0.16) parent team7
+  mesh team7Collar cylinder iron at (0,-0.31,0) scale (0.41,0.2,0.41) parent team7
+  mesh team7Jet cylinder led at (0,-0.95,0) scale (0.28,0.12,0.28) parent team7
+  mesh team7Aerial cylinder iron at (0.44,1,0) scale (0.045,0.36,0.045) parent team7
+  mesh team7Bulb oval lime at (0.44,1.22,0) scale (0.1,0.1,0.1) parent team7
+  mesh team7EyeL oval led at (-0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team7
+  mesh team7EarL roundbox shell at (-0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team7
+  mesh team7ArmL roundbox team7Paint at (-0.68,-0.56,0) scale (0.31,0.56,0.47) parent team7
+  mesh team7EyeR oval led at (0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team7
+  mesh team7EarR roundbox shell at (0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team7
+  mesh team7ArmR roundbox team7Paint at (0.68,-0.56,0) scale (0.31,0.56,0.47) parent team7
+  key team7.position 132f (-8.6603,1.27,-5) smooth
+  key team7.rotation 132f (0,240,0) smooth
+  key team7.rotation 143f (-14,240,-17) smooth
+  key team7.position 192f (-7.621,1.42,-4.4) smooth
+  key team7.position 204f (-7.621,0.15,-4.4) in
+  key team7.scale 194f (1,1,1) smooth
+  key team7.scale 204f (0.001,0.001,0.001) in
+  key team7.rotation 204f (-45,240,50) smooth
+  mat team8Paint #f54621 metal 0.22 rough 0.29 glow 0.14
+  group team8 at (-10,1.27,0) rotate (0,270,0)
+  mesh pad8 cylinder team8Paint at (-10,0.06,0) scale (1.22,0.12,1.22)
+  group track8 rotate (0,270,0)
+  mesh lane8 box team8Paint at (0,0.009,3.35) scale (0.1,0.012,0.57) repeat 6 step (0,0,1) parent track8
+  mesh team8Head roundbox team8Paint at (0,0.3,0) scale (1.63,1.21,1.28) parent team8
+  mesh team8Visor roundbox face at (0,0.32,0.507) scale (1.44,0.81,0.44) parent team8
+  mesh team8Suit roundbox shell at (0,-0.54,0) scale (0.96,0.69,0.78) parent team8
+  mesh team8Chest roundbox team8Paint at (0,-0.53,0.35) scale (0.65,0.38,0.16) parent team8
+  mesh team8Collar cylinder iron at (0,-0.31,0) scale (0.41,0.2,0.41) parent team8
+  mesh team8Jet cylinder led at (0,-0.95,0) scale (0.28,0.12,0.28) parent team8
+  mesh team8Aerial cylinder iron at (0.44,1,0) scale (0.045,0.36,0.045) parent team8
+  mesh team8Bulb oval lime at (0.44,1.22,0) scale (0.1,0.1,0.1) parent team8
+  mesh team8EyeL oval led at (-0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team8
+  mesh team8EarL roundbox shell at (-0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team8
+  mesh team8ArmL roundbox team8Paint at (-0.68,-0.56,0) scale (0.31,0.56,0.47) parent team8
+  mesh team8EyeR oval led at (0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team8
+  mesh team8EarR roundbox shell at (0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team8
+  mesh team8ArmR roundbox team8Paint at (0.68,-0.56,0) scale (0.31,0.56,0.47) parent team8
+  key team8.position 132f (-10,1.27,0) smooth
+  key team8.rotation 132f (0,270,0) smooth
+  key team8.rotation 143f (-14,270,8) smooth
+  key team8.position 194f (-6.47,1.44,0) smooth
+  key team8.position 204f (-6.47,1.27,0) smooth
+  key team8.rotation 204f (0,270,0) smooth
+  key team8.position 246f (-6.47,1.27,0) smooth
+  key team8.rotation 246f (0,270,0) smooth
+  key team8.rotation 257f (-14,270,-17) smooth
+  key team8.position 300f (-5.535,1.42,0) smooth
+  key team8.position 312f (-5.535,0.15,0) in
+  key team8.scale 302f (1,1,1) smooth
+  key team8.scale 312f (0.001,0.001,0.001) in
+  key team8.rotation 312f (-45,270,50) smooth
+  mat team9Paint #d6fb36 metal 0.22 rough 0.29 glow 0.14
+  group team9 at (-8.6603,1.27,5) rotate (0,300,0)
+  mesh pad9 cylinder team9Paint at (-8.6603,0.06,5) scale (1.22,0.12,1.22)
+  group track9 rotate (0,300,0)
+  mesh lane9 box team9Paint at (0,0.009,3.35) scale (0.1,0.012,0.57) repeat 6 step (0,0,1) parent track9
+  mesh team9Head roundbox team9Paint at (0,0.3,0) scale (1.63,1.21,1.28) parent team9
+  mesh team9Visor roundbox face at (0,0.32,0.507) scale (1.44,0.81,0.44) parent team9
+  mesh team9Suit roundbox shell at (0,-0.54,0) scale (0.96,0.69,0.78) parent team9
+  mesh team9Chest roundbox team9Paint at (0,-0.53,0.35) scale (0.65,0.38,0.16) parent team9
+  mesh team9Collar cylinder iron at (0,-0.31,0) scale (0.41,0.2,0.41) parent team9
+  mesh team9Jet cylinder led at (0,-0.95,0) scale (0.28,0.12,0.28) parent team9
+  mesh team9Aerial cylinder iron at (0.44,1,0) scale (0.045,0.36,0.045) parent team9
+  mesh team9Bulb oval lime at (0.44,1.22,0) scale (0.1,0.1,0.1) parent team9
+  mesh team9EyeL oval led at (-0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team9
+  mesh team9EarL roundbox shell at (-0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team9
+  mesh team9ArmL roundbox team9Paint at (-0.68,-0.56,0) scale (0.31,0.56,0.47) parent team9
+  mesh team9EyeR oval led at (0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team9
+  mesh team9EarR roundbox shell at (0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team9
+  mesh team9ArmR roundbox team9Paint at (0.68,-0.56,0) scale (0.31,0.56,0.47) parent team9
+  key team9.position 132f (-8.6603,1.27,5) smooth
+  key team9.rotation 132f (0,300,0) smooth
+  key team9.rotation 143f (-14,300,-17) smooth
+  key team9.position 192f (-7.621,1.42,4.4) smooth
+  key team9.position 204f (-7.621,0.15,4.4) in
+  key team9.scale 194f (1,1,1) smooth
+  key team9.scale 204f (0.001,0.001,0.001) in
+  key team9.rotation 204f (-45,300,50) smooth
+  mat team10Paint #338aff metal 0.22 rough 0.29 glow 0.14
+  group team10 at (-5,1.27,8.6603) rotate (0,330,0)
+  mesh pad10 cylinder team10Paint at (-5,0.06,8.6603) scale (1.22,0.12,1.22)
+  group track10 rotate (0,330,0)
+  mesh lane10 box team10Paint at (0,0.009,3.35) scale (0.1,0.012,0.57) repeat 6 step (0,0,1) parent track10
+  mesh team10Head roundbox team10Paint at (0,0.3,0) scale (1.63,1.21,1.28) parent team10
+  mesh team10Visor roundbox face at (0,0.32,0.507) scale (1.44,0.81,0.44) parent team10
+  mesh team10Suit roundbox shell at (0,-0.54,0) scale (0.96,0.69,0.78) parent team10
+  mesh team10Chest roundbox team10Paint at (0,-0.53,0.35) scale (0.65,0.38,0.16) parent team10
+  mesh team10Collar cylinder iron at (0,-0.31,0) scale (0.41,0.2,0.41) parent team10
+  mesh team10Jet cylinder led at (0,-0.95,0) scale (0.28,0.12,0.28) parent team10
+  mesh team10Aerial cylinder iron at (0.44,1,0) scale (0.045,0.36,0.045) parent team10
+  mesh team10Bulb oval lime at (0.44,1.22,0) scale (0.1,0.1,0.1) parent team10
+  mesh team10EyeL oval led at (-0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team10
+  mesh team10EarL roundbox shell at (-0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team10
+  mesh team10ArmL roundbox team10Paint at (-0.68,-0.56,0) scale (0.31,0.56,0.47) parent team10
+  mesh team10EyeR oval led at (0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team10
+  mesh team10EarR roundbox shell at (0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team10
+  mesh team10ArmR roundbox team10Paint at (0.68,-0.56,0) scale (0.31,0.56,0.47) parent team10
+  key team10.position 132f (-5,1.27,8.6603) smooth
+  key team10.rotation 132f (0,330,0) smooth
+  key team10.rotation 143f (-14,330,8) smooth
+  key team10.position 194f (-3.235,1.44,5.6032) smooth
+  key team10.position 204f (-3.235,1.27,5.6032) smooth
+  key team10.rotation 204f (0,330,0) smooth
+  key team10.position 246f (-3.235,1.27,5.6032) smooth
+  key team10.rotation 246f (0,330,0) smooth
+  key team10.rotation 257f (-14,330,8) smooth
+  key team10.position 302f (-1.735,1.44,3.0051) smooth
+  key team10.position 312f (-1.735,1.27,3.0051) smooth
+  key team10.rotation 312f (0,330,0) smooth
+  key team10.position 354f (-1.735,1.27,3.0051) smooth
+  key team10.rotation 354f (0,330,0) smooth
+  key team10.rotation 365f (-14,330,-17) smooth
+  key team10.rotation 412f (0,330,14) smooth
+  key team10.position 414f (-1.58,1.42,2.7366) smooth
+  key team10.position 430f (-1.58,0.15,2.7366) in
+  key team10.scale 416f (1,1,1) smooth
+  key team10.scale 430f (0.001,0.001,0.001) in
+  key team10.rotation 430f (-45,330,50) smooth
+  mat team11Paint #ae69fe metal 0.22 rough 0.29 glow 0.14
+  group team11 at (0,1.27,10) rotate (0,360,0)
+  mesh pad11 cylinder team11Paint at (0,0.06,10) scale (1.22,0.12,1.22)
+  group track11 rotate (0,360,0)
+  mesh lane11 box team11Paint at (0,0.009,3.35) scale (0.1,0.012,0.57) repeat 6 step (0,0,1) parent track11
+  mesh team11Head roundbox team11Paint at (0,0.3,0) scale (1.63,1.21,1.28) parent team11
+  mesh team11Visor roundbox face at (0,0.32,0.507) scale (1.44,0.81,0.44) parent team11
+  mesh team11Suit roundbox shell at (0,-0.54,0) scale (0.96,0.69,0.78) parent team11
+  mesh team11Chest roundbox team11Paint at (0,-0.53,0.35) scale (0.65,0.38,0.16) parent team11
+  mesh team11Collar cylinder iron at (0,-0.31,0) scale (0.41,0.2,0.41) parent team11
+  mesh team11Jet cylinder led at (0,-0.95,0) scale (0.28,0.12,0.28) parent team11
+  mesh team11Aerial cylinder iron at (0.44,1,0) scale (0.045,0.36,0.045) parent team11
+  mesh team11Bulb oval lime at (0.44,1.22,0) scale (0.1,0.1,0.1) parent team11
+  mesh team11EyeL oval led at (-0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team11
+  mesh team11EarL roundbox shell at (-0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team11
+  mesh team11ArmL roundbox team11Paint at (-0.68,-0.56,0) scale (0.31,0.56,0.47) parent team11
+  mesh team11EyeR oval led at (0.28,0.34,0.727) scale (0.078,0.186,0.04) parent team11
+  mesh team11EarR roundbox shell at (0.82,0.28,-0.04) scale (0.2,0.52,0.54) parent team11
+  mesh team11ArmR roundbox team11Paint at (0.68,-0.56,0) scale (0.31,0.56,0.47) parent team11
+  key team11.position 132f (0,1.27,10) smooth
+  key team11.rotation 132f (0,360,0) smooth
+  key team11.rotation 143f (-14,360,-17) smooth
+  key team11.position 192f (0,1.42,8.8) smooth
+  key team11.position 204f (0,0.15,8.8) in
+  key team11.scale 194f (1,1,1) smooth
+  key team11.scale 204f (0.001,0.001,0.001) in
+  key team11.rotation 204f (-45,360,50) smooth
+  mesh confetti0 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti0.position 422f (0,0,-0.3) hold
+  key confetti0.position 445f (0,3,-0.7) out
+  key confetti0.position 492f (0,0.1,-0.7) in
+  key confetti0.rotation 492f (0,930,671) linear
+  mesh confetti1 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti1.position 423f (1.4185,0,-2.0374) hold
+  key confetti1.position 446f (1.6211,4,-2.4374) out
+  key confetti1.position 492f (2.1074,0.1,-2.4374) in
+  key confetti1.rotation 492f (31,930,671) linear
+  mesh confetti2 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti2.position 424f (-2.0919,0,-1.2125) hold
+  key confetti2.position 447f (-2.7893,5,-1.6125) out
+  key confetti2.position 492f (-3.626,0.1,-1.6125) in
+  key confetti2.rotation 492f (62,930,671) linear
+  mesh confetti3 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti3.position 425f (1.6667,0,-0.6916) hold
+  key confetti3.position 448f (2.5397,6,-1.0916) out
+  key confetti3.position 492f (3.3017,0.1,-1.0916) in
+  key confetti3.rotation 492f (93,930,671) linear
+  mesh confetti4 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti4.position 426f (-0.3661,0,-2.2847) hold
+  key confetti4.position 449f (-0.6276,7,-2.6847) out
+  key confetti4.position 492f (-0.8158,0.1,-2.6847) in
+  key confetti4.rotation 492f (124,930,671) linear
+  mesh confetti5 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti5.position 427f (-1.1268,0,-0.4561) hold
+  key confetti5.position 450f (-2.1463,3,-0.8561) out
+  key confetti5.position 492f (-2.7902,0.1,-0.8561) in
+  key confetti5.rotation 492f (155,930,671) linear
+  mesh confetti6 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti6.position 428f (2.0279,0,-1.5598) hold
+  key confetti6.position 451f (4.2489,4,-1.9598) out
+  key confetti6.position 492f (5.5236,0.1,-1.9598) in
+  key confetti6.rotation 492f (186,930,671) linear
+  mesh confetti7 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti7.position 429f (-1.8639,0,-1.7607) hold
+  key confetti7.position 452f (-1.7751,5,-2.1607) out
+  key confetti7.position 492f (-2.3077,0.1,-2.1607) in
+  key confetti7.rotation 492f (217,930,671) linear
+  mesh confetti8 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti8.position 430f (0.721,0,-0.3608) hold
+  key confetti8.position 453f (0.824,6,-0.7608) out
+  key confetti8.position 492f (1.0711,0.1,-0.7608) in
+  key confetti8.rotation 492f (248,930,671) linear
+  mesh confetti9 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti9.position 431f (0.8006,0,-2.2245) hold
+  key confetti9.position 454f (1.0675,7,-2.6245) out
+  key confetti9.position 492f (1.3878,0.1,-2.6245) in
+  key confetti9.rotation 492f (279,930,671) linear
+  mesh confetti10 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti10.position 432f (-1.9017,0,-0.8758) hold
+  key confetti10.position 455f (-2.8979,3,-1.2758) out
+  key confetti10.position 492f (-3.7672,0.1,-1.2758) in
+  key confetti10.rotation 492f (310,930,671) linear
+  mesh confetti11 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti11.position 433f (2.004,0,-1.0011) hold
+  key confetti11.position 456f (3.4354,4,-1.4011) out
+  key confetti11.position 492f (4.4661,0.1,-1.4011) in
+  key confetti11.rotation 492f (341,930,671) linear
+  mesh confetti12 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti12.position 434f (-1.0538,0,-2.165) hold
+  key confetti12.position 457f (-2.0072,5,-2.565) out
+  key confetti12.position 492f (-2.6093,0.1,-2.565) in
+  key confetti12.rotation 492f (372,930,671) linear
+  mesh confetti13 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti13.position 422f (-0.4499,0,-0.3232) hold
+  key confetti13.position 445f (-0.9427,6,-0.7232) out
+  key confetti13.position 492f (-1.2255,0.1,-0.7232) in
+  key confetti13.rotation 492f (403,930,671) linear
+  mesh confetti14 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti14.position 423f (1.7173,0,-1.8756) hold
+  key confetti14.position 446f (1.6355,7,-2.2756) out
+  key confetti14.position 492f (2.1262,0.1,-2.2756) in
+  key confetti14.rotation 492f (434,930,671) linear
+  mesh confetti15 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti15.position 424f (-2.0827,0,-1.428) hold
+  key confetti15.position 447f (-2.3803,3,-1.828) out
+  key confetti15.position 492f (-3.0944,0.1,-1.828) in
+  key confetti15.rotation 492f (465,930,671) linear
+  mesh confetti16 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti16.position 425f (1.3543,0,-0.5357) hold
+  key confetti16.position 448f (1.8057,4,-0.9357) out
+  key confetti16.position 492f (2.3474,0.1,-0.9357) in
+  key confetti16.rotation 492f (496,930,671) linear
+  mesh confetti17 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti17.position 426f (0.0855,0,-2.2992) hold
+  key confetti17.position 449f (0.1302,5,-2.6992) out
+  key confetti17.position 492f (0.1693,0.1,-2.6992) in
+  key confetti17.rotation 492f (527,930,671) linear
+  mesh confetti18 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti18.position 427f (-1.4803,0,-0.5907) hold
+  key confetti18.position 450f (-2.5377,6,-0.9907) out
+  key confetti18.position 492f (-3.299,0.1,-0.9907) in
+  key confetti18.rotation 492f (558,930,671) linear
+  mesh confetti19 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti19.position 428f (2.0977,0,-1.3469) hold
+  key confetti19.position 451f (3.9956,7,-1.7469) out
+  key confetti19.position 492f (5.1943,0.1,-1.7469) in
+  key confetti19.rotation 492f (589,930,671) linear
+  mesh confetti20 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti20.position 429f (-1.6133,0,-1.9401) hold
+  key confetti20.position 452f (-3.3803,3,-2.3401) out
+  key confetti20.position 492f (-4.3944,0.1,-2.3401) in
+  key confetti20.rotation 492f (620,930,671) linear
+  mesh confetti21 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti21.position 430f (0.2816,0,-0.309) hold
+  key confetti21.position 453f (0.2682,4,-0.709) out
+  key confetti21.position 492f (0.3487,0.1,-0.709) in
+  key confetti21.rotation 492f (651,930,671) linear
+  mesh confetti22 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti22.position 431f (1.198,0,-2.1213) hold
+  key confetti22.position 454f (1.3691,5,-2.5213) out
+  key confetti22.position 492f (1.7799,0.1,-2.5213) in
+  key confetti22.rotation 492f (682,930,671) linear
+  mesh confetti23 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti23.position 432f (-2.0484,0,-1.0797) hold
+  key confetti23.position 455f (-2.7312,6,-1.4797) out
+  key confetti23.position 492f (-3.5506,0.1,-1.4797) in
+  key confetti23.rotation 492f (713,930,671) linear
+  mesh confetti24 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti24.position 433f (1.823,0,-0.8036) hold
+  key confetti24.position 456f (2.7779,7,-1.2036) out
+  key confetti24.position 492f (3.6112,0.1,-1.2036) in
+  key confetti24.rotation 492f (744,930,671) linear
+  mesh confetti25 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti25.position 434f (-0.6401,0,-2.2524) hold
+  key confetti25.position 457f (-1.0973,3,-2.6524) out
+  key confetti25.position 492f (-1.4265,0.1,-2.6524) in
+  key confetti25.rotation 492f (775,930,671) linear
+  mesh confetti26 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti26.position 422f (-0.879,0,-0.3918) hold
+  key confetti26.position 445f (-1.6742,4,-0.7918) out
+  key confetti26.position 492f (-2.1765,0.1,-0.7918) in
+  key confetti26.rotation 492f (806,930,671) linear
+  mesh confetti27 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti27.position 423f (1.9364,0,-1.687) hold
+  key confetti27.position 446f (4.0572,5,-2.087) out
+  key confetti27.position 492f (5.2744,0.1,-2.087) in
+  key confetti27.rotation 492f (837,930,671) linear
+  mesh confetti28 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti28.position 424f (-1.9768,0,-1.6375) hold
+  key confetti28.position 447f (-1.8827,6,-2.0375) out
+  key confetti28.position 492f (-2.4475,0.1,-2.0375) in
+  key confetti28.rotation 492f (868,930,671) linear
+  mesh confetti29 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti29.position 425f (0.979,0,-0.4153) hold
+  key confetti29.position 448f (1.1188,7,-0.8153) out
+  key confetti29.position 492f (1.4545,0.1,-0.8153) in
+  key confetti29.rotation 492f (899,930,671) linear
+  mesh confetti30 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti30.position 426f (0.533,0,-2.2673) hold
+  key confetti30.position 449f (0.7107,3,-2.6673) out
+  key confetti30.position 492f (0.9239,0.1,-2.6673) in
+  key confetti30.rotation 492f (930,930,671) linear
+  mesh confetti31 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti31.position 427f (-1.7651,0,-0.7582) hold
+  key confetti31.position 450f (-2.6896,4,-1.1582) out
+  key confetti31.position 492f (-3.4965,0.1,-1.1582) in
+  key confetti31.rotation 492f (961,930,671) linear
+  mesh confetti32 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti32.position 428f (2.0701,0,-1.1318) hold
+  key confetti32.position 451f (3.5487,5,-1.5318) out
+  key confetti32.position 492f (4.6133,0.1,-1.5318) in
+  key confetti32.rotation 492f (992,930,671) linear
+  mesh confetti33 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti33.position 429f (-1.2879,0,-2.0899) hold
+  key confetti33.position 452f (-2.453,6,-2.4899) out
+  key confetti33.position 492f (-3.189,0.1,-2.4899) in
+  key confetti33.rotation 492f (1023,930,671) linear
+  mesh confetti34 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti34.position 430f (-0.1708,0,-0.3033) hold
+  key confetti34.position 453f (-0.3578,7,-0.7033) out
+  key confetti34.position 492f (-0.4651,0.1,-0.7033) in
+  key confetti34.rotation 492f (1054,930,671) linear
+  mesh confetti35 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti35.position 431f (1.5397,0,-1.98) hold
+  key confetti35.position 454f (1.4664,3,-2.38) out
+  key confetti35.position 492f (1.9063,0.1,-2.38) in
+  key confetti35.rotation 492f (1085,930,671) linear
+  mesh confetti36 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti36.position 432f (-2.1,0,-1.2938) hold
+  key confetti36.position 455f (-2.4,4,-1.6938) out
+  key confetti36.position 492f (-3.1199,0.1,-1.6938) in
+  key confetti36.rotation 492f (1116,930,671) linear
+  mesh confetti37 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti37.position 433f (1.5573,0,-0.6291) hold
+  key confetti37.position 456f (2.0764,5,-1.0291) out
+  key confetti37.position 492f (2.6993,0.1,-1.0291) in
+  key confetti37.rotation 492f (1147,930,671) linear
+  mesh confetti38 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti38.position 434f (-0.1967,0,-2.2956) hold
+  key confetti38.position 457f (-0.2998,6,-2.6956) out
+  key confetti38.position 492f (-0.3897,0.1,-2.6956) in
+  key confetti38.rotation 492f (1178,930,671) linear
+  mesh confetti39 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti39.position 422f (-1.2672,0,-0.5026) hold
+  key confetti39.position 445f (-2.1723,7,-0.9026) out
+  key confetti39.position 492f (-2.824,0.1,-0.9026) in
+  key confetti39.rotation 492f (1209,930,671) linear
+  mesh confetti40 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti40.position 423f (2.0655,0,-1.4804) hold
+  key confetti40.position 446f (3.9344,3,-1.8804) out
+  key confetti40.position 492f (5.1147,0.1,-1.8804) in
+  key confetti40.rotation 492f (1240,930,671) linear
+  mesh confetti41 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti41.position 424f (-1.779,0,-1.8313) hold
+  key confetti41.position 447f (-3.7275,4,-2.2313) out
+  key confetti41.position 492f (-4.8458,0.1,-2.2313) in
+  key confetti41.rotation 492f (1271,930,671) linear
+  mesh confetti42 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti42.position 425f (0.5582,0,-0.336) hold
+  key confetti42.position 448f (0.5316,5,-0.736) out
+  key confetti42.position 492f (0.6911,0.1,-0.736) in
+  key confetti42.rotation 492f (1302,930,671) linear
+  mesh confetti43 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti43.position 426f (0.9558,0,-2.1904) hold
+  key confetti43.position 449f (1.0924,6,-2.5904) out
+  key confetti43.position 492f (1.4201,0.1,-2.5904) in
+  key confetti43.rotation 492f (1333,930,671) linear
+  mesh confetti44 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti44.position 427f (-1.9679,0,-0.9509) hold
+  key confetti44.position 450f (-2.6238,7,-1.3509) out
+  key confetti44.position 492f (-3.4109,0.1,-1.3509) in
+  key confetti44.rotation 492f (1364,930,671) linear
+  mesh confetti45 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti45.position 428f (1.9463,0,-0.9245) hold
+  key confetti45.position 451f (2.9658,3,-1.3245) out
+  key confetti45.position 492f (3.8556,0.1,-1.3245) in
+  key confetti45.rotation 492f (1395,930,671) linear
+  mesh confetti46 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti46.position 429f (-0.9026,0,-2.2029) hold
+  key confetti46.position 452f (-1.5472,4,-2.6029) out
+  key confetti46.position 492f (-2.0114,0.1,-2.6029) in
+  key confetti46.rotation 492f (1426,930,671) linear
+  mesh confetti47 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti47.position 430f (-0.6152,0,-0.3439) hold
+  key confetti47.position 453f (-1.1719,5,-0.7439) out
+  key confetti47.position 492f (-1.5235,0.1,-0.7439) in
+  key confetti47.rotation 492f (1457,930,671) linear
+  mesh confetti48 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti48.position 431f (1.8099,0,-1.8071) hold
+  key confetti48.position 454f (3.7922,6,-2.2071) out
+  key confetti48.position 492f (4.9298,0.1,-2.2071) in
+  key confetti48.rotation 492f (1488,930,671) linear
+  mesh confetti49 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti49.position 432f (-2.054,0,-1.5082) hold
+  key confetti49.position 455f (-1.9562,7,-1.9082) out
+  key confetti49.position 492f (-2.543,0.1,-1.9082) in
+  key confetti49.rotation 492f (1519,930,671) linear
+  mesh confetti50 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti50.position 433f (1.2193,0,-0.4858) hold
+  key confetti50.position 456f (1.3935,3,-0.8858) out
+  key confetti50.position 492f (1.8115,0.1,-0.8858) in
+  key confetti50.rotation 492f (1550,930,671) linear
+  mesh confetti51 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti51.position 434f (0.2558,0,-2.2926) hold
+  key confetti51.position 457f (0.3411,4,-2.6926) out
+  key confetti51.position 492f (0.4434,0.1,-2.6926) in
+  key confetti51.rotation 492f (1581,930,671) linear
+  mesh confetti52 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti52.position 422f (-1.5965,0,-0.6504) hold
+  key confetti52.position 445f (-2.4328,5,-1.0504) out
+  key confetti52.position 492f (-3.1627,0.1,-1.0504) in
+  key confetti52.rotation 492f (1612,930,671) linear
+  mesh confetti53 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti53.position 423f (2.0988,0,-1.2655) hold
+  key confetti53.position 446f (3.5979,6,-1.6655) out
+  key confetti53.position 492f (4.6772,0.1,-1.6655) in
+  key confetti53.rotation 492f (1643,930,671) linear
+  mesh confetti54 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti54.position 424f (-1.4987,0,-2.0005) hold
+  key confetti54.position 447f (-2.8546,7,-2.4005) out
+  key confetti54.position 492f (-3.711,0.1,-2.4005) in
+  key confetti54.rotation 492f (1674,930,671) linear
+  mesh confetti55 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti55.position 425f (0.1115,0,-0.3014) hold
+  key confetti55.position 448f (0.2336,3,-0.7014) out
+  key confetti55.position 492f (0.3036,0.1,-0.7014) in
+  key confetti55.rotation 492f (1705,930,671) linear
+  mesh confetti56 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti56.position 426f (1.3343,0,-2.0722) hold
+  key confetti56.position 449f (1.2707,4,-2.4722) out
+  key confetti56.position 492f (1.652,0.1,-2.4722) in
+  key confetti56.rotation 492f (1736,930,671) linear
+  mesh confetti57 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti57.position 427f (-2.0792,0,-1.1597) hold
+  key confetti57.position 450f (-2.3763,5,-1.5597) out
+  key confetti57.position 492f (-3.0892,0.1,-1.5597) in
+  key confetti57.rotation 492f (1767,930,671) linear
+  mesh confetti58 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti58.position 428f (1.7322,0,-0.7346) hold
+  key confetti58.position 451f (2.3096,6,-1.1346) out
+  key confetti58.position 492f (3.0024,0.1,-1.1346) in
+  key confetti58.rotation 492f (1798,930,671) linear
+  mesh confetti59 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti59.position 429f (-0.4753,0,-2.274) hold
+  key confetti59.position 452f (-0.7243,7,-2.674) out
+  key confetti59.position 492f (-0.9416,0.1,-2.674) in
+  key confetti59.rotation 492f (1829,930,671) linear
+  mesh confetti60 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti60.position 430f (-1.0311,0,-0.4289) hold
+  key confetti60.position 453f (-1.7677,3,-0.8289) out
+  key confetti60.position 492f (-2.298,0.1,-0.8289) in
+  key confetti60.rotation 492f (1860,930,671) linear
+  mesh confetti61 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti61.position 431f (1.9961,0,-1.6107) hold
+  key confetti61.position 454f (3.802,4,-2.0107) out
+  key confetti61.position 492f (4.9426,0.1,-2.0107) in
+  key confetti61.rotation 492f (1891,930,671) linear
+  mesh confetti62 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti62.position 432f (-1.9126,0,-1.7129) hold
+  key confetti62.position 455f (-4.0074,5,-2.1129) out
+  key confetti62.position 492f (-5.2096,0.1,-2.1129) in
+  key confetti62.rotation 492f (1922,930,671) linear
+  mesh confetti63 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti63.position 433f (0.8246,0,-0.3803) hold
+  key confetti63.position 456f (0.7854,6,-0.7803) out
+  key confetti63.position 492f (1.021,0.1,-0.7803) in
+  key confetti63.rotation 492f (1953,930,671) linear
+  mesh confetti64 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti64.position 434f (0.6964,0,-2.2434) hold
+  key confetti64.position 457f (0.7959,7,-2.6434) out
+  key confetti64.position 492f (1.0347,0.1,-2.6434) in
+  key confetti64.rotation 492f (1984,930,671) linear
+  mesh confetti65 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti65.position 422f (-1.8517,0,-0.8283) hold
+  key confetti65.position 445f (-2.469,3,-1.2283) out
+  key confetti65.position 492f (-3.2097,0.1,-1.2283) in
+  key confetti65.rotation 492f (2015,930,671) linear
+  mesh confetti66 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti66.position 423f (2.0345,0,-1.0522) hold
+  key confetti66.position 446f (3.1002,4,-1.4522) out
+  key confetti66.position 492f (4.0302,0.1,-1.4522) in
+  key confetti66.rotation 492f (2046,930,671) linear
+  mesh confetti67 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti67.position 424f (-1.1487,0,-2.1371) hold
+  key confetti67.position 447f (-1.9692,5,-2.5371) out
+  key confetti67.position 492f (-2.56,0.1,-2.5371) in
+  key confetti67.rotation 492f (2077,930,671) linear
+  mesh confetti68 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti68.position 425f (-0.3404,0,-0.3132) hold
+  key confetti68.position 448f (-0.6484,6,-0.7132) out
+  key confetti68.position 492f (-0.8429,0.1,-0.7132) in
+  key confetti68.rotation 492f (2108,930,671) linear
+  mesh confetti69 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti69.position 426f (1.6507,0,-1.9181) hold
+  key confetti69.position 449f (3.4587,7,-2.3181) out
+  key confetti69.position 492f (4.4963,0.1,-2.3181) in
+  key confetti69.rotation 492f (2139,930,671) linear
+  mesh confetti70 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti70.position 427f (-2.0941,0,-1.3751) hold
+  key confetti70.position 450f (-1.9943,3,-1.7751) out
+  key confetti70.position 492f (-2.5927,0.1,-1.7751) in
+  key confetti70.rotation 492f (2170,930,671) linear
+  mesh confetti71 box red at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti71.position 428f (1.4376,0,-0.571) hold
+  key confetti71.position 451f (1.6429,4,-0.971) out
+  key confetti71.position 492f (2.1358,0.1,-0.971) in
+  key confetti71.rotation 492f (2201,930,671) linear
+  mesh confetti72 box gold at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti72.position 429f (-0.026,0,-2.2999) hold
+  key confetti72.position 452f (-0.0347,5,-2.6999) out
+  key confetti72.position 492f (-0.0451,0.1,-2.6999) in
+  key confetti72.rotation 492f (2232,930,671) linear
+  mesh confetti73 box lime at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti73.position 430f (-1.3992,0,-0.5543) hold
+  key confetti73.position 453f (-2.132,6,-0.9543) out
+  key confetti73.position 492f (-2.7717,0.1,-0.9543) in
+  key confetti73.rotation 492f (2263,930,671) linear
+  mesh confetti74 box led at (0,-2,0) scale (0.11,0.2,0.03)
+  key confetti74.position 431f (2.0895,0,-1.3998) hold
+  key confetti74.position 454f (3.582,7,-1.7998) out
+  key confetti74.position 492f (4.6566,0.1,-1.7998) in
+  key confetti74.rotation 492f (2294,930,671) linear
+}
+
+shot arena grove 48f from 0f {
+  camera (-11,32,26) aim (0,0,0) lens 29
+  key camera.position 48f (0,28,18) linear
+  score 12 of 12 remaining 204f
+  punch "12 支战队" 0f 48f at 0.5 0.814 size 0.098 #ffec48
+  beat "十二队，谁能赢？"
+}
+
+shot prize grove 48f from 48f {
+  camera (-3,2.1,5) aim (0,1.3,0) lens 45
+  key camera.position 48f (1,1.85,3.9) linear
+  score 12 of 12 remaining 156f
+  punch "$250,000" 0f 48f at 0.5 0.814 size 0.148 #ffec48
+  beat "奖金，二十五万美元！"
+}
+
+shot warning grove 36f from 96f {
+  camera (6,2.4,15) aim (5,1.25,8.66) lens 42
+  key camera.position 36f (5,1.4,12) linear
+  score 12 of 12 remaining 108f
+  punch "出圈就淘汰！" 0f 36f at 0.5 0.814 size 0.098 #ffec48
+  beat "出圈就淘汰！"
+}
+
+shot dash grove 36f from 132f {
+  camera (-12,5,13) aim (-5,1,7) lens 32
+  key camera.position 36f (-6,7,16) linear
+  score 12 of 12 remaining 72f
+  beat "快！红圈动了！"
+}
+
+shot cut grove 36f from 168f {
+  camera (0,35,1) aim (0,0,0) lens 28
+  key camera.position 36f (0,31,0.3) linear
+  score 12 of 12 remaining 36f
+}
+
+shot six grove 42f from 204f {
+  camera (9,2.5,11) aim (3,1.25,5.2) lens 48
+  key camera.position 42f (6,1.6,9) linear
+  score 6 of 12 remaining 108f
+  punch "剩 6 队" 0f 42f at 0.5 0.814 size 0.098 #ffec48
+  beat "一半的队伍，出局！"
+}
+
+shot squeeze grove 66f from 246f {
+  camera (-10,18,13) aim (0,0.6,0) lens 30
+  key camera.position 66f (4,16,8) linear
+  score 6 of 12 remaining 66f
+  beat "安全区又缩小了！谁能挤进去？"
+}
+
+shot rivals grove 42f from 312f {
+  camera (0,1.85,10) aim (0,1.35,3) lens 36
+  key camera.position 42f (0,1.55,8.9) linear
+  score 2 of 12 remaining 96f
+  punch "橙队  VS  蓝队" 0f 42f at 0.5 0.814 size 0.098 #ffec48
+  beat "只剩橙队和蓝队！"
+}
+
+shot sprint grove 30f from 354f {
+  camera (3,1.55,6) aim (1.5,1.35,2.6) lens 36
+  key camera.position 30f (2.7,1.32,5.3) linear
+  score 2 of 12 remaining 54f
+  beat "最后两秒！"
+}
+
+shot finish grove 24f from 384f {
+  camera (0,12,3) aim (0,0,1) lens 32
+  key camera.position 24f (0,11,2) linear
+  score 2 of 12 remaining 24f
+}
+
+shot out grove 24f from 408f {
+  camera (-4.9,2.7,6.7) aim (-1.6,1.13,2.8) lens 36
+  key camera.position 24f (-4,1.75,6) linear
+  punch "蓝队出局！" 0f 24f at 0.5 0.814 size 0.098 #ff5650
+  beat "蓝队出局！"
+}
+
+shot win grove 60f from 432f {
+  camera (2.5,2.3,7.1) aim (0,1.48,0.4) lens 36
+  key camera.position 60f (-1.6,1.95,6.1) linear
+  punch "橙队赢了 $250,000" 0f 60f at 0.5 0.814 size 0.098 #ffec48
+  beat "橙队带走二十五万美元！"
+}

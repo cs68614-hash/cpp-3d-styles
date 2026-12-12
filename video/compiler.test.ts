@@ -67,3 +67,33 @@ for (const [name, code, pattern] of [
       (e) => e instanceof Diagnostic && e.line > 0 && pattern.test(e.message),
     )
   })
+
+test('the tournament keeps a continuous arena clock across twelve cuts', () => {
+  const film = compile(example('ring'))
+  assert.equal(film.frames, 492)
+  assert.equal(film.shots.length, 12)
+  for (const shot of film.shots) assert.equal(shot.from, shot.start)
+  assert.deepEqual(
+    film.shots.map((s) => s.score?.active),
+    [12, 12, 12, 12, 12, 6, 6, 2, 2, 2, undefined, undefined],
+  )
+  assert.equal(locate(film, 384).shot.score?.remaining, 24)
+  assert.equal(film.shots.at(-1)?.titles[0].punch, true)
+})
+
+test('a score cannot have an impossible count or expire inside a shot', () => {
+  const demo = (cmd: string) => first.replace('shot wide gallery 2s {', 'shot wide gallery 2s {\n  ' + cmd)
+  for (const bad of [
+    'score 3 of 2 remaining 48f',
+    'score 0 of 2 remaining 48f',
+    'score 2 of 2 remaining 47f',
+    'punch "hi" 1f 49f at 0.5 0.5 size 0.2 #ffffff',
+  ]) {
+    assert.throws(() => compile(demo(bad)), Diagnostic)
+  }
+  assert.deepEqual(compile(demo('score 1 of 2 remaining 48f')).shots[0].score, {
+    active: 1,
+    total: 2,
+    remaining: 48,
+  })
+})

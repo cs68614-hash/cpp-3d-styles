@@ -3,11 +3,12 @@
     "target": "ES2023",
     "module": "NodeNext",
     "strict": true,
+    "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "erasableSyntaxOnly": true,
     "types": ["node"],
     "skipLibCheck": true
   },
-  "include": ["video/**/*.ts", "examples/reply-sound.ts"]
+  "include": ["video/**/*.ts", "examples/reply-sound.ts", "examples/ring*.ts"]
 }

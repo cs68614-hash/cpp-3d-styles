@@ -114,7 +114,17 @@ export type Shot = {
   tracks: Tracks
   plate?: { style: number; offset: number }
   fade: [number, number]
-  titles: { text: string; start: number; end: number; x: number; y: number; size: number; color: string }[]
+  score?: { active: number; total: number; remaining: number }
+  titles: {
+    punch?: boolean
+    text: string
+    start: number
+    end: number
+    x: number
+    y: number
+    size: number
+    color: string
+  }[]
 }
 export type Film = {
   version: 1
@@ -607,7 +617,7 @@ export function compile(source: string): Film {
       lines.push({ actor: speaker.id, text, start, end })
       return
     }
-    if (cmd === 'title') {
+    if (cmd === 'title' || cmd === 'punch') {
       const text = literal(),
         start = time(),
         end = time()
@@ -617,10 +627,29 @@ export function compile(source: string): Film {
         y = num(0, 1)
       expect('size')
       const size = num(0.005, 0.5)
-      s.titles.push({ text, start, end, x, y, size, color: color() })
+      s.titles.push({
+        text,
+        start,
+        end,
+        x,
+        y,
+        size,
+        color: color(),
+        ...(cmd === 'punch' ? { punch: true } : {}),
+      })
       return
     }
     once(cmd)
+    if (cmd === 'score') {
+      const active = num(1, 999, true)
+      expect('of')
+      const total = num(active, 999, true)
+      expect('remaining')
+      const remaining = time()
+      if (remaining < s.frames) fail('Score clock must cover the shot')
+      s.score = { active, total, remaining }
+      return
+    }
     if (cmd === 'post') {
       s.post = post()
       return

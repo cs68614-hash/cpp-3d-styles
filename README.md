@@ -6,6 +6,12 @@ Write multi-shot 3D films as editable `.film` scripts. Place actors once, animat
 
 ![VideoDSL Studio with a three-shot flyby](docs/video-dsl-studio.png)
 
+## Last Ring · a programmable challenge
+
+Run `npm run ring` after [setup](#quick-start). Edit the [rounds and shots](examples/ring.json), or open [the expanded .film](examples/ring.film). The [production guide](docs/ring.zh-CN.md) covers the countdown, animated captions, Chinese commentary and stereo mix.
+
+![Last Ring storyboard](docs/last-ring.jpg)
+
 ## Local video to DSL · v0.7
 
 After [setup](#quick-start), install uv and run `npm run setup:reverse`, then `npm run reverse`. Open a short clip in Studio or run `node video/cli.ts reverse clip.mp4 -o output/attempt --verify`. See the [import guide](docs/reverse.zh-CN.md) and [fitted example](examples/solve-551.film). Study 551 uses a calibrated rig. Other clips produce approximate blocking with shot cuts, motion and optional on-device Apple Vision labels.
