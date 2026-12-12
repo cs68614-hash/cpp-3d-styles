@@ -982,8 +982,8 @@ shot warning grove 36f from 96f {
 }
 
 shot dash grove 36f from 132f {
-  camera (-12,5,13) aim (-5,1,7) lens 32
-  key camera.position 36f (-6,7,16) linear
+  camera (-9,4.6,12) aim (-5,1,7) lens 32
+  key camera.position 36f (-5.5,7,14) linear
   score 12 of 12 remaining 72f
   beat "快！红圈动了！"
 }
