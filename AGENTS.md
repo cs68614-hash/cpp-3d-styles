@@ -1,3 +1,7 @@
+# VideoDSL Studio
+
+For .film scripts, multi-shot 3D work and the local Studio, use [the VideoDSL guide](skills/video-dsl/SKILL.md). Validate with `node video/cli.ts check path/to/script.film --json`. Use the original library workflow below for C++ study lookups and source adaptations. Keep both project formats working.
+
 # C++ 3D Styles
 
 For a film, start with the [Code to Video (C++) skill](skills/code-to-video-cpp/SKILL.md). For a lookup, run the commands below from the repository root. Python 3.9 or later is enough.

@@ -1,0 +1,133 @@
+// A tiny generated GLB makes the model and animation test independent of external assets.
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import assert from 'node:assert/strict'
+
+function glb() {
+  const data = Buffer.from(
+    new Float32Array([
+      -0.6,
+      -0.6,
+      0,
+      0.6,
+      -0.6,
+      0,
+      0,
+      0.6,
+      0, // one triangle
+      0,
+      1, // key times
+      -1,
+      0,
+      0,
+      1,
+      0,
+      0,
+    ]).buffer,
+  )
+  const json = JSON.stringify({
+    asset: { version: '2.0' },
+    scene: 0,
+    scenes: [{ nodes: [0] }],
+    nodes: [{ name: 'marker', mesh: 0 }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 }, material: 0 }] }],
+    materials: [{ emissiveFactor: [1, 0.2, 0.1] }],
+    buffers: [{ byteLength: data.length }],
+    bufferViews: [
+      { buffer: 0, byteLength: 36 },
+      { buffer: 0, byteOffset: 36, byteLength: 8 },
+      { buffer: 0, byteOffset: 44, byteLength: 24 },
+    ],
+    accessors: [
+      {
+        bufferView: 0,
+        componentType: 5126,
+        count: 3,
+        type: 'VEC3',
+        min: [-0.6, -0.6, 0],
+        max: [0.6, 0.6, 0],
+      },
+      { bufferView: 1, componentType: 5126, count: 2, type: 'SCALAR', min: [0], max: [1] },
+      { bufferView: 2, componentType: 5126, count: 2, type: 'VEC3' },
+    ],
+    animations: [
+      {
+        name: 'Glide',
+        samplers: [{ input: 1, output: 2 }],
+        channels: [{ sampler: 0, target: { node: 0, path: 'translation' } }],
+      },
+    ],
+  })
+  const chunk = Buffer.from(json.padEnd(Math.ceil(json.length / 4) * 4))
+  const header = Buffer.alloc(20),
+    bin = Buffer.alloc(8)
+  header.write('glTF')
+  header.writeUInt32LE(2, 4)
+  header.writeUInt32LE(28 + chunk.length + data.length, 8)
+  header.writeUInt32LE(chunk.length, 12)
+  header.write('JSON', 16)
+  bin.writeUInt32LE(data.length)
+  bin.write('BIN', 4)
+  return Buffer.concat([header, chunk, bin, data])
+}
+
+const dir = mkdtempSync(join(tmpdir(), 'video-smoke-'))
+const cli = (...args: string[]) =>
+  execFileSync(process.execPath, [join(import.meta.dirname, 'cli.ts'), ...args], { cwd: dir })
+try {
+  mkdirSync(join(dir, 'assets'))
+  writeFileSync(join(dir, 'assets/marker.glb'), glb())
+  writeFileSync(
+    join(dir, 'test.film'),
+    [
+      'film "Test" 320x180 12fps',
+      'scene test {',
+      'sky #000000',
+      'model marker "marker.glb" clip "Glide"',
+      '}',
+      'shot before test 6f {',
+      'camera (0,0,4) aim (0,0,0) lens 36',
+      '}',
+      'shot after test 6f from 6f {',
+      'camera (0,0,4) aim (0,0,0) lens 36',
+      '}',
+    ].join('\n'),
+  )
+  execFileSync(
+    'ffmpeg',
+    ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.3', 'tone.wav'],
+    { cwd: dir },
+  )
+  cli('render', 'test.film', '--audio', 'tone.wav', '-o', 'test.mp4')
+  const video = execFileSync(
+    'ffmpeg',
+    ['-v', 'error', '-i', 'test.mp4', '-f', 'rawvideo', '-pix_fmt', 'gray', 'pipe:1'],
+    { cwd: dir },
+  )
+  const size = 320 * 180
+  assert.equal(video.length, 12 * size)
+  function center(frame: number) {
+    let sum = 0,
+      n = 0
+    video.subarray(frame * size, (frame + 1) * size).forEach((p, i) => {
+      if (p > 40) {
+        n++
+        sum += i % 320
+      }
+    })
+    assert(n > 500, 'GLB not visible')
+    return sum / n
+  }
+  assert(center(0) < 100 && center(11) > 215 && center(6) > center(5), 'GLB animation did not continue')
+  const audio = execFileSync(
+    'ffmpeg',
+    ['-v', 'error', '-i', 'test.mp4', '-map', '0:a', '-ar', '8000', '-f', 's16le', 'pipe:1'],
+    { cwd: dir },
+  )
+  assert(audio.length >= 15500 && audio.subarray(0, 3000).some((b) => b > 20), 'Audio or padding missing')
+  console.log('GLB motion, cut continuity, audio padding and MP4 verified')
+} finally {
+  rmSync(dir, { recursive: true, force: true })
+}

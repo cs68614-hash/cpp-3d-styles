@@ -1,0 +1,66 @@
+film "The Far Side" 1280x720 24fps
+
+// A continuous pass, photographed from three positions.
+scene saturn {
+  sky #060c1b
+  ambient 0.24
+  stars 18000
+  sun day #ffecd0 3.2 at (-7,4,2)
+  sun rim #699bff 1.9 at (4,-1,-4)
+  mat sand #ffbf89 rough 0.88
+  mat ice #edd1aa glow 0.18
+  mat hull #d4dce4 metal 0.32 rough 0.42
+  mat graphite #283545 metal 0.3
+  mat foil #ff9e3f metal 0.28 rough 0.46
+  mat solar #193c76 metal 0.1
+  mat led #7eefff glow 3
+  mat wire #9bc6e1 glow 0.15
+
+  group globe at (4,1,-14) rotate (9,0,19)
+  mesh world planet sand scale (7,6.6,7) parent globe
+  mesh halo rings ice scale (14,14,14) parent globe
+  key world.rotation 10s (0,12,0)
+
+  group probe at (-3,-0.55,1.5) rotate (14,-22,-14)
+  mesh body cylinder foil scale (0.48,1.25,0.48) parent probe
+  mesh cap cylinder hull at (0,0.64,0) scale (0.51,0.14,0.51) parent probe
+  mesh base cylinder graphite at (0,-0.65,0) scale (0.51,0.16,0.51) parent probe
+  mesh radiator box hull at (0,-0.32,0.46) scale (0.72,0.032,0.12) repeat 10 step (0,0.072,0) parent probe
+  mesh arm box graphite scale (4.6,0.09,0.1) parent probe
+  mesh leftWing box solar scale (1.95,1,0.04) at (-1.82,0,0) parent probe
+  mesh rightWing box solar scale (1.95,1,0.04) at (1.82,0,0) parent probe
+  mesh leftGrid box wire scale (0.012,1,0.05) at (-2.79,0,0) repeat 13 step (0.162,0,0) parent probe
+  mesh rightGrid box wire scale (0.012,1,0.05) at (0.85,0,0) repeat 13 step (0.162,0,0) parent probe
+  mesh leftBar box hull scale (1.96,0.013,0.06) at (-1.82,-0.5,0) repeat 5 step (0,0.25,0) parent probe
+  mesh rightBar box hull scale (1.96,0.013,0.06) at (1.82,-0.5,0) repeat 5 step (0,0.25,0) parent probe
+  mesh neck cylinder graphite at (0,0.8,0) scale (0.1,0.23,0.1) parent probe
+  mesh dish dish hull at (0,0.87,0) scale (0.7,0.32,0.7) parent probe
+  mesh lip torus foil at (0,1.19,0) scale (0.7,0.7,0.7) rotate (90,0,0) parent probe
+  mesh trims cylinder hull at (0,-0.48,0) scale (0.49,0.018,0.49) repeat 2 step (0,0.96,0) parent probe
+  mesh vents box graphite at (0,-0.01,0.426) scale (0.74,0.78,0.12) parent probe
+  mesh indicator box led at (-0.15,0.535,0.471) scale (0.05,0.032,0.03) repeat 4 step (0.1,0,0) parent probe
+  mesh rod cylinder graphite at (0,1.23,0) scale (0.029,0.74,0.029) parent probe
+  mesh beacon sphere led at (0,1.6,0) scale (0.07,0.07,0.07) parent probe
+  mesh engine cylinder led at (0,-0.76,0) scale (0.33,0.1,0.33) parent probe
+
+  key probe.position 10s (3,0.65,-5)
+  key probe.rotation 10s (-8,42,32) smooth
+}
+
+shot approach saturn 4s {
+  camera (0,0,14) aim (0,0,0) lens 34
+  key camera.position 4s (-1,0.3,9) smooth
+  title "T H E   F A R   S I D E" 0s 3s at 0.5 0.92 size 0.038 #fff2da
+}
+
+shot signal saturn 3s from 4s {
+  camera (-4.4,2.1,3) follow probe lens 39
+  key camera.position 3s (1.4,1.4,3.1) smooth
+  key camera.lens 3s 41 smooth
+}
+
+shot departure saturn 3s from 7s {
+  camera (2,-1,6) aim (2,0,-4) lens 32
+  key camera.position 3s (-1,0,14) out
+  fade 0s 12f
+}

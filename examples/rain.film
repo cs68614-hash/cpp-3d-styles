@@ -1,0 +1,14 @@
+film "Night Line" 1024x576 24fps
+scene night {
+  sky #070e14
+}
+shot crossing night 4s {
+  plate 503 from 0s
+  title "N I G H T   L I N E" 12f 3s at 0.50 0.83 size 0.05 #fff1dc
+  fade 8f 0s
+}
+shot after night 2s {
+  plate 503 from 4s
+  title "终点站" 0s 2s at 0.5 0.6 size 0.042 #fff1dc
+  fade 0s 12f
+}

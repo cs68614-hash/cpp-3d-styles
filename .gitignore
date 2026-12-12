@@ -14,3 +14,8 @@ skills/code-to-video-cpp/references/footage/
 skills/code-to-video-cpp/references/render-library/assets/
 **/style-atlas.local
 **/style-atlas.sqlite
+
+# VideoDSL
+node_modules/
+output/
+.playwright-cli/

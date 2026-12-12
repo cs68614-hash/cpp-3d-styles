@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VideoDSL · Studio</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #121416;
+      --line: #34363a;
+      --muted: #a7aaae;
+      --orange: #ff9060;
+      --mono: 'SFMono-Regular', Menlo, Consolas, monospace;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #f5f5f1;
+      font:
+        14px 'Helvetica Neue',
+        Helvetica,
+        sans-serif;
+    }
+    header,
+    .row,
+    footer,
+    .tools,
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    header {
+      height: 64px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+      background: #1b1d1f;
+    }
+    .brand {
+      font-size: 18px;
+      letter-spacing: -0.8px;
+      gap: 9px;
+      font-weight: 650;
+    }
+    .mark {
+      width: 25px;
+      height: 24px;
+      transform: skew(-18deg);
+      background: repeating-linear-gradient(90deg, var(--orange) 0 5px, transparent 5px 9px);
+      margin: 0 3px;
+    }
+    #film {
+      font-size: 14px;
+      color: #dbdcd9;
+      letter-spacing: 0.2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .spacer {
+      flex: 1;
+    }
+    button {
+      background: transparent;
+      color: #e3e4e3;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--line);
+      padding: 9px 13px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    button:hover {
+      background: #34363a;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--orange);
+    }
+    main {
+      height: calc(100dvh - 64px);
+      min-height: 580px;
+      display: grid;
+      grid-template-columns: minmax(325px, 32%) 1fr;
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+    aside {
+      display: flex;
+      flex-direction: column;
+      grid-row: span 2;
+      border-right: 1px solid var(--line);
+      min-width: 0;
+      background: #191b1d;
+    }
+    .row,
+    .tools {
+      height: 55px;
+      flex-shrink: 0;
+      padding: 0 20px;
+    }
+    .tools {
+      border-bottom: 1px solid var(--line);
+    }
+    .accent {
+      background: var(--orange);
+      color: #18191a;
+      border: none;
+      font-weight: 600;
+    }
+    .accent:hover {
+      background: #ffab86;
+    }
+    label,
+    .meta,
+    small {
+      font: 11px var(--mono);
+      letter-spacing: 1px;
+      color: var(--muted);
+      white-space: pre;
+    }
+    #format,
+    #count {
+      letter-spacing: 0.3px;
+    }
+    .dot {
+      background: #87cb9a;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .source {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+    #code,
+    textarea {
+      position: absolute;
+      inset: 0;
+      white-space: pre;
+      font: 12px/22px var(--mono);
+      padding: 15px 16px 36px 50px;
+      border: 0;
+      outline: none;
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      tab-size: 2;
+    }
+    #code {
+      counter-reset: line;
+      pointer-events: none;
+      scrollbar-width: none;
+      color: #d5dae0;
+    }
+    #code div {
+      height: 22px;
+    }
+    #code div:before {
+      counter-increment: line;
+      content: counter(line);
+      display: inline-block;
+      width: 26px;
+      margin-left: -40px;
+      margin-right: 14px;
+      text-align: right;
+      color: #71767b;
+      font-size: 11px;
+      vertical-align: top;
+    }
+    textarea {
+      font-variant-ligatures: none;
+      resize: none;
+      caret-color: white;
+      color: transparent;
+      background: transparent;
+      scrollbar-width: thin;
+    }
+    textarea::selection {
+      background: #8eb0f044;
+    }
+    .kw {
+      color: #ff9f72;
+    }
+    .str {
+      color: #b8d7a0;
+    }
+    .num {
+      color: #a1c5f2;
+    }
+    .comment {
+      color: #8e999d;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 12px 18px;
+      min-height: 44px;
+      font: 12px/1.6 var(--mono);
+      color: #a2ccad;
+      overflow-wrap: anywhere;
+    }
+    .error {
+      color: #ffa283;
+    }
+    .viewer {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #101113;
+    }
+    .screen {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 0;
+      flex: 1;
+      padding: 0 22px;
+    }
+    canvas {
+      object-fit: contain;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+    #current {
+      font-size: 13px;
+    }
+    #time {
+      color: white;
+    }
+    .transport {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      min-height: 66px;
+      padding: 0 23px;
+      align-items: center;
+      gap: 10px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .controls button {
+      border: none;
+      font-size: 16px;
+      padding: 7px 9px;
+    }
+    #play {
+      background: #e8e8e4;
+      color: #17191c;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      text-align: center;
+      font-size: 14px;
+    }
+    #still {
+      justify-self: end;
+      font-size: 12px;
+    }
+    .timeline {
+      border-top: 1px solid var(--line);
+      background: #1b1d1f;
+      padding: 0 22px 23px;
+      min-width: 0;
+    }
+    .timeline .row {
+      padding: 0;
+      height: 44px;
+    }
+    .track {
+      position: relative;
+    }
+    #cuts {
+      display: flex;
+      gap: 3px;
+      height: 68px;
+    }
+    #cuts button {
+      border: 1px solid transparent;
+      border-radius: 5px;
+      overflow: hidden;
+      text-align: left;
+      min-width: 0;
+      padding: 0;
+      background: #29393e;
+      color: #c2dada;
+    }
+    #cuts button:nth-child(3n + 2) {
+      background: #343b50;
+      color: #d1dafa;
+    }
+    #cuts button:nth-child(3n) {
+      background: #343f34;
+      color: #d7e4cd;
+    }
+    #cuts button.active {
+      border-color: var(--orange);
+      background: #50372c;
+      color: #ffd0b6;
+    }
+    #cuts strong,
+    small {
+      display: block;
+      margin: 5px 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: pre;
+      font: 12px var(--mono);
+    }
+    small {
+      font-size: 10px;
+      color: inherit;
+      opacity: 0.76;
+    }
+    #head {
+      position: absolute;
+      top: 4px;
+      height: calc(100% + 2px);
+      width: 2px;
+      background: var(--orange);
+      pointer-events: none;
+    }
+    #head:before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: -4px;
+      width: 10px;
+      height: 11px;
+      clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
+      background: var(--orange);
+    }
+    #scrub {
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 20px;
+      margin: 0;
+      background: repeating-linear-gradient(90deg, #505358 0 1px, transparent 1px 2%) left 7px / 100% 6px
+        no-repeat;
+      cursor: ew-resize;
+    }
+    #scrub::-webkit-slider-thumb {
+      appearance: none;
+      width: 1px;
+      height: 16px;
+    }
+    #scrub::-moz-range-thumb {
+      width: 1px;
+      opacity: 0;
+    }
+    @media (max-width: 820px) {
+      main {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+      }
+      aside {
+        order: 3;
+        height: 65vh;
+        border-top: 1px solid var(--line);
+      }
+      header {
+        padding: 0 13px;
+        gap: 9px;
+      }
+      .brand {
+        font-size: 15px;
+      }
+      .mark {
+        width: 16px;
+        height: 18px;
+      }
+      .screen {
+        height: 52vw;
+        flex: none;
+        padding: 0 10px;
+      }
+      .timeline {
+        padding: 0 14px 16px;
+      }
+      .transport {
+        padding: 0 14px;
+      }
+      #length,
+      .hide {
+        display: none;
+      }
+      .controls {
+        gap: 3px;
+      }
+      #format {
+        font-size: 10px;
+      }
+      .row {
+        gap: 8px;
+        padding: 0 12px;
+      }
+      #cuts strong,
+      small {
+        margin: 6px;
+        font-size: 10px;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand"><span class="mark"></span>VideoDSL</div>
+    <label class="hide">/ STUDIO</label>
+    <div class="spacer"></div>
+    <span id="film"></span>
+    <div class="spacer"></div>
+    <button id="save">↓ Save .film</button>
+  </header>
+  <main>
+    <aside>
+      <div class="tools">
+        <label for="editor">SOURCE</label>
+        <div class="spacer"></div>
+        <button id="apply" class="accent">Apply &nbsp; ⌘ ↵</button>
+      </div>
+      <div class="source">
+        <div aria-hidden="true" id="code"></div>
+        <textarea
+          id="editor"
+          wrap="off"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+        ></textarea>
+      </div>
+      <footer id="status" role="status">Opening project…</footer>
+    </aside>
+    <section class="viewer">
+      <div class="row">
+        <label>MONITOR</label><span class="dot"></span><span id="current"></span>
+        <div class="spacer"></div>
+        <span class="meta" id="format"></span>
+      </div>
+      <div class="screen"><canvas id="picture"></canvas></div>
+      <div class="transport">
+        <div class="meta"><span id="time"></span><span id="length"></span></div>
+        <div class="controls">
+          <button id="prev" aria-label="Previous frame">❮</button
+          ><button aria-label="Play" id="play">▶</button
+          ><button id="next" aria-label="Next frame">❯</button>
+        </div>
+        <button id="still">↓ PNG</button>
+      </div>
+    </section>
+    <section class="timeline">
+      <div class="row">
+        <label>TIMELINE</label>
+        <div class="spacer"></div>
+        <span id="count" class="meta"></span>
+      </div>
+      <div class="track">
+        <input type="range" id="scrub" value="0" min="0" aria-label="Frame" />
+        <div id="cuts"></div>
+        <div id="head"></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/studio.js"></script>
+</html>

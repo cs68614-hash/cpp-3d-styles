@@ -1,3 +1,39 @@
+# VideoDSL Studio
+
+Write multi-shot 3D films as editable `.film` scripts. Place actors once, animate them on a shared clock, then cut between cameras. Render a still or an MP4 with the same Three.js scene used in the browser. This fork builds on [petergpt/cpp-3d-styles](https://github.com/petergpt/cpp-3d-styles) and preserves its original library below.
+
+**[中文使用指南](docs/video-dsl.zh-CN.md)** · [AI authoring guide and syntax](skills/video-dsl/SKILL.md) · [Two shots](examples/first.film) · [Orbital flyby](examples/orbit.film) · [C++ plate](examples/rain.film)
+
+![VideoDSL Studio with a three-shot flyby](docs/video-dsl-studio.png)
+
+## Quick start
+
+Use Node 22.18+ (24 or 26 recommended), npm, FFmpeg with libx264 and ffprobe. Headless exports use Playwright Chromium or a local Chrome installation.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run studio
+```
+
+Open [Studio](http://127.0.0.1:4173/), edit the source, press Apply and scrub the timeline. Save .film downloads your edits. The original file stays intact. Run these commands in a second terminal from the checkout root.
+
+```sh
+node video/cli.ts guide
+node video/cli.ts check examples/orbit.film --json
+node video/cli.ts compile examples/orbit.film -o out/orbit.json
+node video/cli.ts still examples/orbit.film --frame 96 -o out/cut.png
+node video/cli.ts render examples/orbit.film -o out/orbit.mp4
+```
+
+The CLI writes to new paths only. Add `--audio mix.wav` to render with one soundtrack. Use `studio path/to/story.film --port 4174` to open another project. A local GLB with embedded resources can live in `assets/` next to your script.
+
+A shot can use a 6-second study as a background plate. Shots reference the original public numbers. #113 and #503 have bundled clips. For others, run `node video/cli.ts plate NUMBER --cpp` first in a trusted checkout with Python 3.9+, Bash, clang++ and FFmpeg. This runs the selected study's C++ build and caches frames locally. Its camera and materials remain baked into the plate. The live 3D layer supports independent camera moves, groups, materials, lights, model clips and keyframes.
+
+Run `npm run check`, `npm test` and `npm run test:render` for types, compiler tests and a generated GLB + audio integration test.
+
+---
+
 # C++ 3D Styles
 
 **[Browse all 630 styles on ChatGPT Sites](https://cpp-3d-styles.petergostev.chatgpt.site/)** · [Watch the 20-second demo](https://github.com/petergpt/cpp-3d-styles/releases/download/v1.0.0/demo.mp4)

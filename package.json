@@ -1,0 +1,26 @@
+{
+  "name": "cpp-3d-styles-videodsl",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "film": "node video/cli.ts",
+    "studio": "node video/cli.ts studio examples/orbit.film",
+    "test": "node --test video/*.test.ts",
+    "check": "tsc --noEmit",
+    "test:render": "node video/smoke.ts"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/three": "0.187.0",
+    "typescript": "7.0.2"
+  }
+}
