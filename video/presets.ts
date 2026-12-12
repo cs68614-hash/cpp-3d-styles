@@ -1,3 +1,4 @@
+import { robot } from './actors.ts'
 import { Diagnostic } from './compiler.ts'
 
 export const moods = new Map([
@@ -107,10 +108,10 @@ function lantern(id: string, color: string) {
 }
 export function cast(parts: string[], line: number) {
   const [, id, type, color, ...options] = parts
-  if (!['crane', 'lantern'].includes(type) || !/^#[a-fA-F0-9]{6}$/.test(color))
-    throw new Diagnostic(line, 'Use cast ID crane|lantern #RRGGBB [transform]')
+  if (!['crane', 'lantern', 'robot'].includes(type) || !/^#[a-fA-F0-9]{6}$/.test(color))
+    throw new Diagnostic(line, 'Use cast ID crane|lantern|robot #RRGGBB [transform]')
   return [
     ['group', id, ...options].join(' '),
-    ...(type === 'crane' ? crane(id, color) : lantern(id, color)),
+    ...(type === 'robot' ? robot(id, color) : type === 'crane' ? crane(id, color) : lantern(id, color)),
   ]
 }

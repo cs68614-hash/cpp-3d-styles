@@ -1,3 +1,4 @@
+import { framingCheck } from './framing.ts'
 import { project } from './director.ts'
 import { board } from './board.ts'
 import { Diagnostic, locate, type Film } from './compiler.ts'
@@ -31,6 +32,61 @@ window.renderFrame = async (n) => {
   await projector.draw(n)
 }
 
+const voice = new Audio()
+let voiceCode = '',
+  voiceUrl = '',
+  preparing = false
+function resetDub() {
+  voice.pause()
+  voice.removeAttribute('src')
+  if (voiceUrl) URL.revokeObjectURL(voiceUrl)
+  voiceUrl = voiceCode = ''
+  $('dub').setAttribute('aria-pressed', 'false')
+  $('dub').textContent = '配音'
+}
+async function toggleDub() {
+  pause()
+  if (preparing) return
+  if (voiceCode) {
+    resetDub()
+    message('已关闭配音')
+    return
+  }
+  const code = editor.value
+  try {
+    if (applied !== code) {
+      project(code)
+      apply()
+    }
+    preparing = true
+    $('dub').textContent = '生成中'
+    message('正在本机合成普通话对白…')
+    const r = await fetch('/speech', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-videodsl' },
+      body: code,
+    })
+    if (!r.ok) throw Error(await r.text())
+    const blob = await r.blob()
+    if (applied !== code || editor.value !== code) {
+      resetDub()
+      message('脚本已修改，请重新生成配音')
+      return
+    }
+    pause()
+    voiceUrl = URL.createObjectURL(blob)
+    voice.src = voiceUrl
+    voiceCode = code
+    $('dub').setAttribute('aria-pressed', 'true')
+    $('dub').textContent = '配音 ✓'
+    message('普通话配音已开启 · 预览与导出')
+  } catch (e) {
+    resetDub()
+    error(e)
+  } finally {
+    preparing = false
+  }
+}
 let dirty = false,
   applied = ''
 let animation = 0
@@ -48,6 +104,7 @@ function clock(n: number) {
 function pause() {
   cancelAnimationFrame(animation)
   playing = false
+  voice.pause()
   $('play').textContent = '▶'
   $('play').setAttribute('aria-label', 'Play')
 }
@@ -81,6 +138,8 @@ async function seek(n: number) {
       $('beat').title = shot.beat ?? ''
       $('head').style.left = (100 * f) / film.frames + '%'
       $<HTMLInputElement>('scrub').value = String(f)
+      for (const el of $('cueList').children)
+        el.classList.toggle('active', el.getAttribute('data-shot') === shot.id)
       for (const el of $('cuts').children)
         el.classList.toggle('active', el.getAttribute('data-shot') === shot.id)
       await projector.draw(f)
@@ -99,20 +158,54 @@ async function seek(n: number) {
 }
 function tick() {
   if (!playing) return
-  const next = Math.floor(((performance.now() - start) * film.fps) / 1000)
+  const next = voiceCode
+    ? voice.ended
+      ? film.frames - 1
+      : Math.floor(voice.currentTime * film.fps)
+    : Math.floor(((performance.now() - start) * film.fps) / 1000)
   if (next !== frame) void seek(next)
-  if (next >= film.frames - 1) pause()
+  if (next >= film.frames - 1 && (!voiceCode || voice.ended)) pause()
   else animation = requestAnimationFrame(tick)
 }
 function toggle() {
   if (playing) return pause()
   start = performance.now() - (frame === film.frames - 1 ? 0 : (frame * 1000) / film.fps)
+  if (voiceCode) {
+    voice.currentTime = frame === film.frames - 1 ? 0 : frame / film.fps
+    void voice.play().catch((e) => {
+      if (e.name !== 'AbortError') error(e)
+    })
+  }
   playing = true
   $('play').textContent = 'Ⅱ'
   $('play').setAttribute('aria-label', 'Pause')
   tick()
 }
 function load() {
+  if (voiceCode && voiceCode !== applied) resetDub()
+  $('dub').hidden =
+    document.documentElement.dataset.voices !== 'yes' || !film.shots.some((s) => s.lines?.length)
+  $('cueSheet').hidden = !film.shots.some((s) => s.lines?.length)
+  $('shotInfo').textContent = film.shots.length + ' / ' + (film.frames / film.fps).toFixed(2) + 's'
+  $('cueList').replaceChildren(
+    ...film.shots.map((s, i) => {
+      const btn = document.createElement('button')
+      btn.dataset.shot = s.id
+      const time = document.createElement('span')
+      time.textContent = pad(i + 1)
+      const text = document.createElement('strong')
+      text.textContent = s.beat ?? s.lines?.[0]?.text ?? s.id
+      const detail = document.createElement('em')
+      detail.textContent = (s.frames / film.fps).toFixed(2) + 's'
+      btn.append(time, text, detail)
+      btn.onclick = () => {
+        pause()
+        void seek(s.start + Math.floor(s.frames / 2))
+      }
+      btn.title = text.textContent
+      return btn
+    }),
+  )
   $('film').textContent = film.title
   $('format').textContent = film.width + ' × ' + film.height + '    /    ' + film.fps + ' FPS'
   $('length').textContent = '  /  ' + clock(film.frames)
@@ -136,7 +229,20 @@ function load() {
       return el
     }),
   )
-  message('Compiled  ·  ' + film.frames + ' frames')
+  const check = framingCheck(film)
+  const warning = check.warnings[0]
+  if (warning)
+    message(
+      warning.shot + ' · ' + warning.subject + ' ' + warning.issue + ' at frame ' + warning.frame,
+      true,
+    )
+  else
+    message(
+      'Compiled  ·  ' +
+        film.frames +
+        ' frames' +
+        (check.samples ? '  ·  ' + check.samples + ' framing checks' : ''),
+    )
   void seek(frame)
 }
 function apply() {
@@ -167,21 +273,23 @@ function sync() {
   $('code').scrollLeft = editor.scrollLeft
 }
 function highlight() {
-  const director = /^director\b/.test(
+  const kind =
     editor.value
       .split('\n')
       .map((s) => s.trim())
-      .find((s) => s && !s.startsWith('//')) ?? '',
-  )
+      .find((s) => s && !s.startsWith('//')) ?? ''
+  const story = /^story\b/.test(kind)
+  $('plan').hidden = !story
+  const director = story || /^director\b/.test(kind)
   $('lower').hidden = !director
-  $('save').textContent = director ? '↓ .director' : '↓ .film'
-  $('sourceLabel').textContent = director ? 'DIRECTOR' : 'SOURCE'
+  $('save').textContent = story ? '↓ .story' : director ? '↓ .director' : '↓ .film'
+  $('sourceLabel').textContent = story ? 'STORY' : director ? 'DIRECTOR' : 'SOURCE'
   const lines = editor.value.split('\n')
   const block = document.createDocumentFragment()
   for (const line of lines) {
     const row = document.createElement('div')
     const re =
-      /"(?:\\.|[^"\\])*"|\/\/.*|#[\da-fA-F]{6}|\b(?:director|cast|take|mood|frame|orbit|push|pull|move|resize|turn|flap|beat|horizon|film|scene|group|mesh|model|key|scatter|shot|mat|sun|ambient|point|sky|camera|title|plate|stars|fade|fog)\b|-?\d+(?:\.\d+)?(?:s|fps|f)?/g
+      /"(?:\\.|[^"\\])*"|\/\/.*|#[\da-fA-F]{6}|\b(?:story|cut|focus|shutter|grade|act|say|look|play|speech|director|cast|take|mood|frame|orbit|push|pull|move|resize|turn|flap|beat|horizon|film|scene|group|mesh|model|key|scatter|shot|mat|sun|ambient|point|sky|camera|title|plate|stars|fade|fog)\b|-?\d+(?:\.\d+)?(?:s|fps|f)?/g
     let index = 0
     for (const m of line.matchAll(re)) {
       row.append(line.slice(index, m.index))
@@ -209,6 +317,10 @@ async function studio() {
   load()
   editor.onscroll = sync
   editor.oninput = () => {
+    if (voiceCode) {
+      pause()
+      resetDub()
+    }
     dirty = true
     highlight()
     message('Changed  ·  Apply to preview')
@@ -232,7 +344,20 @@ async function studio() {
     download(url, name)
     setTimeout(() => URL.revokeObjectURL(url), 2000)
   }
-  $('save').onclick = () => save(editor.value, $('lower').hidden ? 'scene.film' : 'story.director')
+  $('dub').onclick = toggleDub
+  $('plan').onclick = () => {
+    try {
+      const { plan } = project(editor.value)
+      if (plan) save(plan, 'draft.director')
+    } catch (e) {
+      error(e)
+    }
+  }
+  $('save').onclick = () =>
+    save(
+      editor.value,
+      !$('plan').hidden ? 'dialogue.story' : $('lower').hidden ? 'scene.film' : 'story.director',
+    )
   $('lower').onclick = () => {
     try {
       save(project(editor.value).script, 'story.film')
@@ -271,12 +396,13 @@ async function studio() {
       const code = editor.value
       const result = project(code)
       if (code !== applied) apply()
+      const speak = voiceCode === code
       controller = new AbortController()
       movie.textContent = 'Cancel'
-      message('Rendering ' + result.film.frames + ' frames · silent MP4')
+      message('Rendering ' + result.film.frames + ' frames · ' + (speak ? 'Mandarin' : 'silent MP4'))
       const response = await fetch('/render', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-videodsl' },
+        headers: { 'Content-Type': 'application/x-videodsl', 'X-Mandarin': speak ? '1' : '0' },
         body: code,
         signal: controller.signal,
       })

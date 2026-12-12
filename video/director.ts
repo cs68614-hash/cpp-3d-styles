@@ -1,3 +1,5 @@
+import { performance } from './actors.ts'
+import { planStory } from './story.ts'
 import { compile, Diagnostic, parseTime, type Film, type Vec } from './compiler.ts'
 import { cast, moods } from './presets.ts'
 
@@ -14,7 +16,7 @@ type Action = {
 }
 type Scene = { name: string; start: Line; body: Line[]; actions: Action[]; clock: number }
 type Take = { scene: Scene; start: Line; length: number; body: Line[]; frame?: Line; motion?: Line }
-export type Project = { film: Film; script: string; director: boolean }
+export type Project = { film: Film; script: string; director: boolean; plan?: string }
 
 const row = (text: string, line: number): Line => ({ text, line })
 const vector = (v: Vec) => '(' + v.map((x) => Number(x.toFixed(6))).join(',') + ')'
@@ -102,6 +104,46 @@ function action(take: Take, src: Line, parts: string[], fps: number) {
   })
 }
 
+function perform(take: Take, src: Line, parts: string[], fps: number) {
+  const [verb, id, expression, ...rest] = parts
+  const { line } = src
+  let start = 0,
+    end = take.length
+  if (rest.length) {
+    if (rest.length !== 3 || rest[0] !== 'during') fail(line, 'Use during START END')
+    start = time(rest[1], take.length, fps, line)
+    end = time(rest[2], take.length, fps, line)
+  }
+  if (start >= end || end > take.length) fail(line, 'Gesture must fit inside its take')
+  let text = expression
+  if (verb === 'say') {
+    try {
+      text = JSON.parse(expression)
+    } catch {
+      fail(line, 'Use say ID "dialogue"')
+    }
+    if (typeof text !== 'string' || !text.trim()) fail(line, 'Dialogue needs quoted text')
+    take.body.push(row('speech ' + id + ' ' + expression + ' ' + start + 'f ' + end + 'f', line))
+  }
+  for (const pose of performance(verb, text, line, end - start)) {
+    if (end - start < pose.points.length)
+      fail(line, 'Give ' + verb + ' at least ' + pose.points.length + ' frames')
+    const tick = (i: number) =>
+      take.scene.clock + start + Math.round((i * (end - start)) / pose.points.length)
+    pose.points.forEach((v, i) =>
+      take.scene.actions.push({
+        id: id + '_' + pose.part,
+        prop: pose.channel,
+        target: vector(v),
+        start: tick(i),
+        end: tick(i + 1),
+        ease: 'smooth',
+        line,
+      }),
+    )
+  }
+}
+
 // A span is the width in world units at the subject plane. The lens selects perspective.
 const framing = new Map([
   ['wide', [16, 30]],
@@ -185,6 +227,10 @@ export function project(source: string): Project {
     .split(/\r?\n/)
     .map((text, i) => row(text.trim(), i + 1))
     .filter((r) => r.text && !r.text.startsWith('//'))
+  if (/^story\b/.test(rows[0]?.text ?? '')) {
+    const plan = planStory(source)
+    return { ...project(plan), plan }
+  }
   if (!/^director\b/.test(rows[0]?.text ?? ''))
     return { film: compile(source), script: source, director: false }
   const header = rows.shift()!
@@ -221,6 +267,25 @@ export function project(source: string): Project {
       } else if (['push', 'pull', 'orbit'].includes(cmd)) {
         if (take.motion) fail(line, 'Use one camera move per take')
         take.motion = src
+      } else if (['act', 'look', 'say'].includes(cmd)) {
+        perform(take, src, parts, fps)
+      } else if (cmd === 'play') {
+        if (parts.length !== 7 || parts[3] !== 'at' || parts[5] !== 'blend')
+          fail(line, 'Use play ID "Clip" at T blend T')
+        const offset = time(parts[4], take.length, fps, line)
+        const blend = time(parts[6], take.length, fps, line)
+        if (offset >= take.length || offset + blend > take.length)
+          fail(line, 'Clip transition must fit in its take')
+        take.scene.body.push(
+          row(
+            'play ' + name + ' ' + world + ' at ' + (take.scene.clock + offset) + 'f blend ' + blend + 'f',
+            line,
+          ),
+        )
+      } else if (cmd === 'focus' && parts[4] === 'during') {
+        parts[5] = time(parts[5], take.length, fps, line) + 'f'
+        parts[6] = time(parts[6], take.length, fps, line) + 'f'
+        take.body.push(row(parts.join(' '), line))
       } else if (cmd === 'flap') {
         const count = number(world, line, 1, 100)
         if (parts.length !== 3 || !Number.isInteger(count) || 2 * count > take.length)
@@ -241,7 +306,8 @@ export function project(source: string): Project {
           }
         }
       } else if (['move', 'turn', 'resize'].includes(cmd)) action(take, src, parts, fps)
-      else if (['beat', 'title', 'fade', 'plate'].includes(cmd)) take.body.push(src)
+      else if (['beat', 'title', 'speech', 'fade', 'plate', 'focus', 'grade', 'shutter'].includes(cmd))
+        take.body.push(src)
       else fail(line, 'Unknown take command ' + cmd)
     } else if (cmd === 'scene' && world === '{' && parts.length === 3) {
       if (scenes.has(name)) fail(line, 'Duplicate scene ' + name)

@@ -1,7 +1,10 @@
+import { aim, pose } from './framing.ts'
 import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { animator, exposureTimes, Lens } from './cinema.ts'
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
-import { locate, sample, type Film, type Vec, type World } from './compiler.ts'
+import { locate, type Film, type World } from './compiler.ts'
 
 function randomStream(seed: number) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
@@ -72,6 +75,12 @@ function bands() {
 }
 function geometry(kind: string) {
   switch (kind) {
+    case 'roundbox':
+      return new RoundedBoxGeometry(1, 1, 1, 4, 0.22)
+    case 'oval':
+      return new T.SphereGeometry(1, 32, 20)
+    case 'shade':
+      return new T.CircleGeometry(1, 48).rotateX(-Math.PI / 2)
     case 'sphere':
     case 'planet':
       return new T.SphereGeometry(1, 96, 64)
@@ -141,7 +150,7 @@ function haloMap() {
 }
 
 function buildWorld(world: World, assets: Map<string, GLTF>) {
-  const mixers: T.AnimationMixer[] = []
+  const mixers: ReturnType<typeof animator>[] = []
   const scene = new T.Scene(),
     objects = new Map<string, T.Object3D>()
   scene.add(new T.HemisphereLight(0xfff4ef, 0x8896b0, world.ambient))
@@ -150,6 +159,7 @@ function buildWorld(world: World, assets: Map<string, GLTF>) {
   if (stars) scene.add(stars)
   const geo = new Map<string, T.BufferGeometry>()
   let halo: T.CanvasTexture | undefined
+  const shades = new Map<string, T.MeshBasicMaterial>()
   const sprites = new Map<string, T.SpriteMaterial>()
   const surfaces = new Map<string, T.MeshStandardMaterial>()
   for (const a of world.actors) {
@@ -162,28 +172,38 @@ function buildWorld(world: World, assets: Map<string, GLTF>) {
         const asset = assets.get(a.file)!
         const root = clone(asset.scene)
         obj.add(root)
-        if (a.clip) {
-          const clip = asset.animations.find((c) => c.name === a.clip)!
-          const mixer = new T.AnimationMixer(root)
-          mixer.clipAction(clip).play()
-          mixers.push(mixer)
-        }
+        if (a.clip || a.cues) mixers.push(animator(a, root, asset.animations))
       }
-      if (a.material && a.kind === 'glow') {
+      if (a.material && (a.kind === 'glow' || a.kind === 'shade')) {
         const m = world.materials.find((x) => x.id === a.material)!
-        if (!sprites.has(m.id))
-          sprites.set(
-            m.id,
-            new T.SpriteMaterial({
-              map: (halo ??= haloMap()),
-              color: m.color,
-              transparent: true,
-              blending: T.AdditiveBlending,
-              depthWrite: false,
-              opacity: Math.min(1, m.glow || 0.65),
-            }),
-          )
-        for (let i = 0; i < a.count; i++) obj.add(new T.Sprite(sprites.get(m.id)))
+        if (a.kind === 'shade') {
+          if (!geo.has('shade')) geo.set('shade', geometry('shade'))
+          if (!shades.has(m.id))
+            shades.set(
+              m.id,
+              new T.MeshBasicMaterial({
+                map: (halo ??= haloMap()),
+                color: m.color,
+                transparent: true,
+                depthWrite: false,
+              }),
+            )
+          for (let i = 0; i < a.count; i++) obj.add(new T.Mesh(geo.get('shade'), shades.get(m.id)))
+        } else {
+          if (!sprites.has(m.id))
+            sprites.set(
+              m.id,
+              new T.SpriteMaterial({
+                map: (halo ??= haloMap()),
+                color: m.color,
+                transparent: true,
+                blending: T.AdditiveBlending,
+                depthWrite: false,
+                opacity: Math.min(1, m.glow || 0.65),
+              }),
+            )
+          for (let i = 0; i < a.count; i++) obj.add(new T.Sprite(sprites.get(m.id)))
+        }
       } else if (a.material) {
         const m = world.materials.find((x) => x.id === a.material)!
         const key = a.kind + ':' + m.id
@@ -222,14 +242,10 @@ function buildWorld(world: World, assets: Map<string, GLTF>) {
     parent.add(obj)
   }
   function update(frame: number, fps: number) {
-    for (const mixer of mixers) mixer.setTime(frame / fps)
+    for (const mixer of mixers) mixer.sample(frame, fps)
     for (const a of world.actors) {
       const obj = objects.get(a.id)!
-      const value = (name: 'position' | 'rotation' | 'scale') =>
-        sample(world.tracks[a.id + '.' + name], frame, a[name])
-      obj.position.set(...value('position'))
-      obj.rotation.set(...(value('rotation').map(T.MathUtils.degToRad) as Vec))
-      obj.scale.set(...value('scale'))
+      pose(obj, a, world, frame)
       if (a.count > 1)
         obj.children.forEach((child, i) => {
           child.position
@@ -240,7 +256,8 @@ function buildWorld(world: World, assets: Map<string, GLTF>) {
     }
   }
   function dispose() {
-    mixers.forEach((m) => m.uncacheRoot(m.getRoot()))
+    mixers.forEach((m) => m.dispose())
+    shades.forEach((m) => m.dispose())
     scene.traverse((obj) => {
       if (obj instanceof T.SkinnedMesh) obj.skeleton.dispose()
     })
@@ -265,6 +282,8 @@ export class Projector {
   assets = new Map<string, GLTF>()
   current?: ReturnType<typeof buildWorld>
   world?: World
+  lens?: Lens
+  accumulation = document.createElement('canvas')
   constructor(canvas: HTMLCanvasElement, film: Film) {
     this.canvas = canvas
     this.film = film
@@ -285,6 +304,8 @@ export class Projector {
       this.assets.delete(file)
     }
     this.current = undefined
+    this.lens?.dispose()
+    this.lens = undefined
     this.film = film
     this.canvas.width = film.width
     this.canvas.height = film.height
@@ -293,9 +314,9 @@ export class Projector {
   }
   async draw(frame: number) {
     const { width: w, height: h, fps } = this.film
-    const { shot, local, sceneFrame, plateFrame } = locate(this.film, frame)
+    const { shot, local: frameInShot, plateFrame } = locate(this.film, frame)
     const world = this.film.scenes.find((s) => s.id === shot.scene)!
-    const ctx = this.canvas.getContext('2d', { alpha: false })!
+    const output = this.canvas.getContext('2d', { alpha: false })!
     let img: HTMLImageElement | undefined
     if (shot.plate) {
       img = new Image()
@@ -311,52 +332,62 @@ export class Projector {
         if (!actor.file) continue
         if (!this.assets.has(actor.file)) this.assets.set(actor.file, await loadModel(actor.file))
         const clips = this.assets.get(actor.file)!.animations.map((c) => c.name)
-        if (actor.clip && !clips.includes(actor.clip))
-          throw Error(actor.file + ' has no clip ' + actor.clip + '. Available: ' + clips.join(', '))
+        for (const name of [actor.clip, ...(actor.cues ?? []).map((x) => x.name)])
+          if (name && !clips.includes(name))
+            throw Error(actor.file + ' has no clip ' + name + '. Available: ' + clips.join(', '))
       }
       this.current?.dispose()
       this.current = buildWorld(world, this.assets)
       this.world = world
     }
     const stage = this.current,
-      c = this.camera,
-      cam = shot.camera
-    stage.update(sceneFrame, fps)
-    c.position.set(...sample(shot.tracks['camera.position'], local, cam.position))
-    if (cam.follow) {
-      const target = stage.objects.get(cam.follow)!.getWorldPosition(new T.Vector3())
-      if (cam.ride) c.position.add(target)
-      c.lookAt(target)
-    } else c.lookAt(...sample(shot.tracks['camera.aim'], local, cam.aim))
-    const lens = sample(shot.tracks['camera.lens'], local, [cam.lens, 0, 0])[0]
-    c.fov = 2 * T.MathUtils.radToDeg(Math.atan(18 / c.aspect / lens))
-    c.updateProjectionMatrix()
-    stage.stars?.position.copy(c.position)
-    this.gl.render(stage.scene, c)
-    ctx.fillStyle = world.sky
-    if (world.horizon && !img) {
-      const horizon =
-        h / 2 +
-        (c.getWorldDirection(new T.Vector3()).y * h) / (2 * Math.tan(T.MathUtils.degToRad(c.fov / 2)))
-      const gradient = ctx.createLinearGradient(0, horizon - h, 0, horizon + h * 0.5)
-      gradient.addColorStop(0, world.sky)
-      gradient.addColorStop(0.24, world.sky)
-      gradient.addColorStop(0.74, world.horizon)
-      gradient.addColorStop(1, world.sky)
-      ctx.fillStyle = gradient
+      c = this.camera
+    const times = exposureTimes(shot, frameInShot)
+    if (times.length > 1 && (this.accumulation.width !== w || this.accumulation.height !== h)) {
+      this.accumulation.width = w
+      this.accumulation.height = h
     }
-    ctx.fillRect(0, 0, w, h)
-    if (img) {
-      const scale = Math.max(w / img.width, h / img.height)
-      ctx.drawImage(
-        img,
-        (w - img.width * scale) / 2,
-        (h - img.height * scale) / 2,
-        img.width * scale,
-        img.height * scale,
-      )
+    for (const [i, local] of times.entries()) {
+      const ctx = times.length === 1 ? output : this.accumulation.getContext('2d', { alpha: false })!
+      stage.update(shot.from + local, fps)
+      aim(c, stage.objects, shot, local)
+      stage.stars?.position.copy(c.position)
+      if (shot.focus || shot.grade) {
+        this.lens ??= new Lens(w, h)
+        this.lens.draw(this.gl, stage.scene, c, shot, local, stage.objects)
+      } else this.gl.render(stage.scene, c)
+      ctx.fillStyle = world.sky
+      if (world.horizon && !img) {
+        const horizon =
+          h / 2 +
+          (c.getWorldDirection(new T.Vector3()).y * h) / (2 * Math.tan(T.MathUtils.degToRad(c.fov / 2)))
+        const gradient = ctx.createLinearGradient(0, horizon - h, 0, horizon + h * 0.5)
+        gradient.addColorStop(0, world.sky)
+        gradient.addColorStop(0.24, world.sky)
+        gradient.addColorStop(0.74, world.horizon)
+        gradient.addColorStop(1, world.sky)
+        ctx.fillStyle = gradient
+      }
+      ctx.fillRect(0, 0, w, h)
+      if (img) {
+        const scale = Math.max(w / img.width, h / img.height)
+        ctx.drawImage(
+          img,
+          (w - img.width * scale) / 2,
+          (h - img.height * scale) / 2,
+          img.width * scale,
+          img.height * scale,
+        )
+      }
+      ctx.drawImage(this.gl.domElement, 0, 0)
+      if (times.length > 1) {
+        output.globalAlpha = 1 / (i + 1)
+        output.drawImage(this.accumulation, 0, 0)
+        output.globalAlpha = 1
+      }
     }
-    ctx.drawImage(this.gl.domElement, 0, 0)
+    const ctx = output,
+      local = frameInShot
     ctx.save()
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -373,6 +404,41 @@ export class Projector {
       ctx.shadowColor = '#0009'
       ctx.shadowBlur = 8
       ctx.fillText(title.text, title.x * w, title.y * h, w * 0.95)
+    }
+    const speech = shot.lines?.find((t) => local >= t.start && local < t.end)
+    if (speech) {
+      ctx.globalAlpha = 1
+      ctx.shadowBlur = 0
+      const size = h * 0.046
+      ctx.font = '600 ' + size + 'px "Helvetica Neue", sans-serif'
+      const lines: string[] = []
+      let line = ''
+      for (const char of speech.text) {
+        if (ctx.measureText(line + char).width > w * 0.84 && line) {
+          lines.push(line)
+          line = ''
+        }
+        line += char
+      }
+      lines.push(line)
+      const lead = size * 1.34,
+        y = 0.888 * h - (lines.length - 1) * lead
+      const width = Math.min(
+        w * 0.94,
+        Math.max(...lines.map((s) => ctx.measureText(s).width)) + size * 1.45,
+      )
+      ctx.fillStyle = 'rgba(7,13,24,0.72)'
+      ctx.beginPath()
+      ctx.roundRect(
+        (w - width) / 2,
+        y - size * 0.87,
+        width,
+        lead * (lines.length - 1) + size * 1.7,
+        size * 0.37,
+      )
+      ctx.fill()
+      ctx.fillStyle = '#fffaf0'
+      lines.forEach((s, i) => ctx.fillText(s, w / 2, y + lead * i, w * 0.9))
     }
     const [intro, outro] = shot.fade
     ctx.globalAlpha =

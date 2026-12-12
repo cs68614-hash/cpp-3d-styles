@@ -1,3 +1,5 @@
+import { framingCheck } from './framing.ts'
+import { dub } from './speech.ts'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { tmpdir } from 'node:os'
 import { pipeline } from 'node:stream/promises'
@@ -25,13 +27,14 @@ import { cache, prepare } from './plates.ts'
 const dir = import.meta.dirname
 const usage = `VideoDSL v1
   npm run film -- guide
+  npm run film -- plan script.story [-o draft.director]
   npm run film -- lower script.director [-o script.film]
   npm run film -- board script.director -o board.png
   npm run film -- check script.film [--json]
   npm run film -- compile script.film [-o film.json]
   npm run film -- studio script.film [--port 4173]
   npm run film -- still script.film --frame 24 -o frame.png
-  npm run film -- render script.film -o movie.mp4 [--audio mix.wav]
+  npm run film -- render script.film -o movie.mp4 [--audio mix.wav | --voices]
   npm run film -- plate 503 [--cpp]`
 
 function modelFiles(input: string, film: Film) {
@@ -73,7 +76,14 @@ async function downloadMovie(req: IncomingMessage, res: ServerResponse, files: M
   const folder = mkdtempSync(join(tmpdir(), 'videodsl-'))
   try {
     const path = join(folder, 'render.mp4')
-    await exportFilm(source, film, files, path, undefined, undefined, false, res)
+    const voices = req.headers['x-mandarin'] === '1' || req.url === '/speech'
+    const mix = voices ? await dub(film, folder) : undefined
+    if (req.url === '/speech' && mix) {
+      res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store' })
+      await pipeline(createReadStream(mix), res)
+      return
+    }
+    await exportFilm(source, film, files, path, undefined, mix, false, res)
     if (res.destroyed) return
     res.writeHead(200, {
       'Content-Type': 'video/mp4',
@@ -103,7 +113,7 @@ async function serve(source: string, port: number, files: Map<string, string>, a
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob: data:; style-src 'unsafe-inline'; frame-ancestors 'none'",
+      "default-src 'self'; media-src 'self' blob:; img-src 'self' blob: data:; connect-src 'self' blob: data:; style-src 'unsafe-inline'; frame-ancestors 'none'",
     )
     const send = (type: string, body: string | Uint8Array) => {
       res.setHeader('Content-Type', type + ';charset=utf-8')
@@ -113,7 +123,7 @@ async function serve(source: string, port: number, files: Map<string, string>, a
       res.writeHead(403).end()
       return
     }
-    if (path === '/render' && allowExport) {
+    if ((path === '/render' || path === '/speech') && allowExport) {
       if (
         req.method !== 'POST' ||
         req.headers.origin !== 'http://' + host ||
@@ -137,7 +147,16 @@ async function serve(source: string, port: number, files: Map<string, string>, a
         })
       return
     }
-    if (path === '/') return send('text/html', html)
+    if (path === '/')
+      return send(
+        'text/html',
+        html
+          .toString()
+          .replace(
+            'data-voices="no"',
+            process.platform === 'darwin' ? 'data-voices="yes"' : 'data-voices="no"',
+          ),
+      )
     if (path === '/studio.js') return send('text/javascript', js)
     if (path === '/source') return send('text/plain', source)
     const model = files.get(path)
@@ -298,6 +317,7 @@ async function main() {
     allowPositionals: true,
     options: {
       json: { type: 'boolean' },
+      voices: { type: 'boolean' },
       cpp: { type: 'boolean' },
       frame: { type: 'string' },
       port: { type: 'string' },
@@ -311,17 +331,18 @@ async function main() {
   if (
     !input ||
     extra.length ||
-    !['board', 'lower', 'check', 'compile', 'plate', 'studio', 'render', 'still'].includes(cmd)
+    !['plan', 'board', 'lower', 'check', 'compile', 'plate', 'studio', 'render', 'still'].includes(cmd)
   )
     throw Error(usage)
   const allowed: Record<string, string[]> = {
+    plan: ['output'],
     lower: ['output'],
     board: ['output'],
     plate: ['cpp'],
     compile: ['output'],
     studio: ['port'],
     check: ['json'],
-    render: ['output', 'audio'],
+    render: ['output', 'audio', 'voices'],
     still: ['frame', 'output'],
   }
   for (const flag of Object.keys(values))
@@ -331,12 +352,22 @@ async function main() {
   if (cmd === 'render' && values.audio && !existsSync(values.audio))
     throw Error('Missing audio: ' + values.audio)
   const source = readFileSync(input, 'utf8'),
-    { film, script } = project(source),
+    { film, script, plan } = project(source),
     out = values.output
+  if (cmd === 'plan') {
+    if (!plan) throw Error('plan requires a .story dialogue script')
+    if (out) {
+      if (!out.endsWith('.director')) throw Error('Use a .director output')
+      mkdirSync(dirname(out), { recursive: true })
+      writeFileSync(out, plan, { flag: 'wx' })
+    } else process.stdout.write(plan)
+    return
+  }
   const files = cmd === 'lower' ? new Map<string, string>() : modelFiles(input, film)
   if (cmd === 'check') {
     const info = {
       ok: true,
+      framing: framingCheck(film),
       title: film.title,
       frames: film.frames,
       fps: film.fps,
@@ -360,7 +391,10 @@ async function main() {
             info.frames +
             ' frames · ' +
             info.seconds +
-            's',
+            's' +
+            (info.framing.warnings.length
+              ? ' · ' + info.framing.warnings.length + ' framing warnings, see --json'
+              : ''),
     )
   }
   if (out) {
@@ -397,7 +431,14 @@ async function main() {
   const f = Number(values.frame ?? 0)
   if (cmd === 'still' && (!Number.isInteger(f) || f < 0 || f >= film.frames))
     throw Error('Frame outside film')
-  await exportFilm(source, film, files, out, cmd === 'still' ? f : undefined, values.audio, cmd === 'board')
+  if (values.voices && values.audio) throw Error('Use either --audio or --voices')
+  const voiceDir = values.voices ? mkdtempSync(join(tmpdir(), 'dub-')) : undefined
+  try {
+    const track = voiceDir ? await dub(film, voiceDir) : values.audio
+    await exportFilm(source, film, files, out, cmd === 'still' ? f : undefined, track, cmd === 'board')
+  } finally {
+    if (voiceDir) rmSync(voiceDir, { recursive: true, force: true })
+  }
   console.log(out)
 }
 

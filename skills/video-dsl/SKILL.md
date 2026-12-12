@@ -1,11 +1,28 @@
 ---
 name: video-dsl
-description: Write, check, preview and render .director and .film scripts for this fork's VideoDSL v1. Use for multi-shot animation, camera edits, local GLB staging or C++ study plates.
+description: Write, check, preview and render .story, .director and .film scripts for this fork's VideoDSL v1. Use for multi-shot animation, camera edits, local GLB staging or C++ study plates.
 ---
 
 # VideoDSL v1
 
 Work at the repository root. For a script-only response return plain source in the requested language. Do not invent syntax or asset files. For a production request plan the beats in seconds, then write the script, check it, render proof frames around cuts, refine and export. Keep the editable script alongside the result. For new C++ study designs see the separate code-to-video-cpp workflow.
+
+## Dialogue scripts
+
+For a short two-character exchange, use .story and keep the names consistent. The first character is the orange left robot, the other is teal. The local planner sets up blocking, lenses, cuts, actions and captions. No model call is needed. For other characters, locations or exact timing use .director.
+
+```text
+story "借来的光" rooftop
+小橘：还记得那年的灯会吗？
+阿蓝（歪头） 30f
+cut festival
+阿蓝（亮灯）：给你留的。
+```
+
+- Use exactly two distinct names (1–16 letters, digits, underscores or hyphens). Each line is one shot. Use up to 64 shots. Text after the colon is spoken as written, up to 68 characters. Omit the gesture for a punctuation-based default. Write a duration instead of a colon and text for a silent gesture, 24–240 frames at 24 fps. English parentheses and colons also work.
+- Gestures are 点头 nod, 摇头 shake, 挥手 wave, 指向 point, 亮灯 light, 歪头 tilt, 低头 bow, 惊讶 surprise, 眨眼 blink. Use either spelling in .story and English in .director.
+- Start on rooftop (default), festival or studio. Put cut SET between shots to switch sets. Returning to a set resumes its scene clock. For a longer example see examples/echo.story.
+- Run `node video/cli.ts plan examples/echo.story -o out/echo.director` to edit individual shots. Keep the original story. Check and render the version you actually edited.
 
 ## Director DSL
 
@@ -37,13 +54,19 @@ take pass dusk 3s {
 ```
 
 - Declare scene blocks with the same commands as .film. Optionally use one mood (twilight, moonlight, daylight or studio) instead of declaring sky, horizon and ambient. It adds lights too.
-- cast ID crane|lantern COLOR [transform] expands to a named group of 3D meshes. Leave names starting with ID_ free. A crane faces +X. Use model for supplied GLB actors.
+- cast ID crane|lantern|robot COLOR [transform] expands to a named group of 3D meshes. Leave names starting with ID_ free. A crane faces +X. Use model for supplied GLB actors.
 - scatter ID SHAPE MATERIAL COUNT in V V size MIN MAX seed N creates a group of 1–256 meshes between two corners. Use an integer seed 0–100000. Use a declared material. Exclude facet, which requires explicit vertices.
 - take ID SCENE DURATION { ... } schedules a shot. Each scene automatically resumes its own clock. Do not add from. Use beat "story note" for the timeline and board. Write the actual actions separately.
 - Exactly one frame SIZE TARGET [span WIDTH] [lens MM] [yaw DEGREES] [pitch DEGREES] per take. SIZE is wide, full, medium, close or detail. TARGET is a fixed V or the ID of a moving actor. The camera rides with that actor. Adjust span to fit the subject. Positive pitch raises the camera.
 - At most one camera move per take. Use push 25%, pull 30% or orbit -45. Push accepts 1–95%, pull 1–500%, orbit up to 360 degrees either way.
 - move ID V [during START END] [EASE], turn ID V ... and resize ID V ... target absolute local position, XYZ degrees and positive scale. Default interval is the whole take, easing smooth. Times can be seconds, frames or percentages of take length. Leave gaps to hold a pose. Order actions by time on each channel and avoid overlap. Do not mix these with scene keys for the same channel.
 - flap ID CYCLES animates a crane across this take. Use positive integers with at least two frames per cycle. title, fade and plate use the .film syntax. See examples/paper-moon.director.
+
+## Performance and optics
+
+- In a take, use act ID nod, look ID left|right|up|down|front and say ID "text" for a robot. Each accepts optional during START END. Leave time for the movement. Avoid overlapping gestures on the same joint. Look holds its final pose. Say schedules subtitles, optional speech and a rhythmic mouth animation. Use speech ID "text" START END for other actors or in a .film shot, in seconds or frames, without overlapping dialogue.
+- For a GLB with an initial clip, use play ID "Walk" at 25% blend 12f in a take. Use exact clip names. Use blend 0f for a hard cut. The .film form belongs in the scene and uses scene times.
+- In a take or shot use focus ID blur 0.8 or focus A to B during 12% 58% blur 1.5. Use robot ID_eyes as the focus target. Blur range is 0–2. Replace percentages with seconds or frames in .film. Optional grade warm|cool|noir and shutter 150 samples 2 each have their own line. Shutter accepts 1–360 degrees with 2–8 samples. More samples increase render time.
 
 ## Minimal valid .film script
 
@@ -76,7 +99,7 @@ One statement per line. Braces open at the end of a scene/shot header and close 
 - In a scene, each of sky COLOR, ambient 0..10, fog 0..1 and stars 0..30000 can occur once. Use a small fog density like 0.025.
 - mat ID COLOR [rough 0..1] [metal 0..1] [glow 0..10]
 - group ID [transform]
-- mesh ID SHAPE MATERIAL [transform] [repeat COUNT step V]. SHAPE is box, sphere, cylinder, cone, torus, plane, planet, rings dish, ridge or glow. A facet needs three vertices after its material, e.g. mesh tri facet paper (0,0,0) (1,0,0) (0,1,0). Optional horizon COLOR sets a sky gradient. COUNT includes the original. Step is measured along local axes before rotation, independent of scale.
+- mesh ID SHAPE MATERIAL [transform] [repeat COUNT step V]. SHAPE is box, roundbox, oval, shade, sphere, cylinder, cone, torus, plane, planet, rings, dish, ridge or glow. A facet needs three vertices after its material, e.g. mesh tri facet paper (0,0,0) (1,0,0) (0,1,0). Optional horizon COLOR sets a sky gradient. COUNT includes the original. Step is measured along local axes before rotation, independent of scale.
 - model ID "filename.glb" [clip "Name"] [transform]. Use only supplied, self-contained files in assets/ beside the script. Clip loops on scene time.
 - Transform options are at V, rotate V (XYZ degrees), scale V (positive) and parent GROUP. Groups may nest. Move a parent to animate the whole assembly.
 - sun ID COLOR POWER at V points from V toward the origin. point ID COLOR POWER at V [parent GROUP] is positional. Max 12 lights per scene.
@@ -90,7 +113,7 @@ One statement per line. Braces open at the end of a scene/shot header and close 
 
 ## Feedback loop
 
-1. Run `node video/cli.ts check story.film --json`. On failure repair the reported line and recheck. On success compare shot start frames and total duration with the brief.
+1. Run `node video/cli.ts check story.film --json`. On failure repair the reported line and recheck. On success compare shot start frames and total duration with the brief. Inspect framing.warnings for sampled offscreen, behind-camera and near-edge anchors. Adjust frame target, span or yaw and check again. Verify faces, occlusion and action by eye.
 2. Inspect with `node video/cli.ts still story.film --frame 12 -o out/proof.png`. Frame numbers start at zero. Check both sides of cuts and the fastest movement. Choose fresh output names on retries.
-3. Use `node video/cli.ts render story.film -o out/story.mp4`. Optionally add `--audio mix.wav` for a single local soundtrack starting at zero. Otherwise the file is silent.
+3. Use `node video/cli.ts render story.film -o out/story.mp4`. Optionally add `--audio mix.wav` for a single local soundtrack starting at zero. Alternatively add --voices for local macOS Mandarin speech. Default output is silent.
 4. Review the encoded result. Report unverified aspects and missing assets. Do not claim that a background plate can relight or restage a different subject. See examples/orbit.film for groups and camera cuts, examples/rain.film for plates.

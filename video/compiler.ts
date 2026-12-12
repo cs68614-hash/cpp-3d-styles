@@ -2,6 +2,8 @@
 // Only data crosses the compiler boundary. No expression evaluation or file imports.
 export type Vec = [number, number, number]
 export type Transform = { position: Vec; rotation: Vec; scale: Vec }
+export type ClipCue = { name: string; frame: number; blend: number }
+export type Focus = { from: string; to: string; start: number; end: number; strength: number }
 export type Actor = Transform & {
   id: string
   kind: string
@@ -11,6 +13,7 @@ export type Actor = Transform & {
   power?: number
   file?: string
   clip?: string
+  cues?: ClipCue[]
   points?: [Vec, Vec, Vec]
   count: number
   step: Vec
@@ -36,6 +39,10 @@ export type Shot = {
   frames: number
   from: number
   beat?: string
+  lines?: { actor: string; text: string; start: number; end: number }[]
+  focus?: Focus
+  grade?: 'warm' | 'cool' | 'noir'
+  shutter?: { angle: number; samples: number }
   camera: { position: Vec; aim: Vec; lens: number; follow?: string; ride?: boolean }
   tracks: Tracks
   plate?: { style: number; offset: number }
@@ -74,6 +81,9 @@ export function parseTime(s: string, fps: number, line: number) {
 
 const shapes = [
   'box',
+  'roundbox',
+  'oval',
+  'shade',
   'sphere',
   'cylinder',
   'cone',
@@ -187,6 +197,22 @@ export function compile(source: string): Film {
   }
   function sceneLine(w: World, cmd: string) {
     if (cmd === 'key') return key(w)
+    if (cmd === 'play') {
+      const a = actor(w, id())
+      if (!a.file) fail('play requires a model')
+      const name = literal()
+      expect('at')
+      const frame = time()
+      expect('blend')
+      const blend = time()
+      const cues = (a.cues ??= [])
+      const prev = cues.at(-1)
+      if (prev && (frame <= prev.frame || frame < prev.frame + prev.blend))
+        fail('Clip changes must increase without overlapping blends')
+      if (blend && !prev && !a.clip) fail('Set an initial model clip or use blend 0f')
+      cues.push({ name, frame, blend })
+      return
+    }
     if (cmd === 'sky' || cmd === 'horizon') {
       once(cmd)
       w[cmd] = color()
@@ -279,6 +305,17 @@ export function compile(source: string): Film {
   }
   function shotLine(s: Shot, cmd: string) {
     if (cmd === 'key') return key(s)
+    if (cmd === 'speech') {
+      const speaker = actor(film.scenes.find((w) => w.id === s.scene)!, id())
+      const text = literal(),
+        start = time(),
+        end = time()
+      const lines = (s.lines ??= [])
+      if (start >= end || start < (lines.at(-1)?.end ?? 0) || end > s.frames)
+        fail('Dialogue must fit in the shot in order, without overlap')
+      lines.push({ actor: speaker.id, text, start, end })
+      return
+    }
     if (cmd === 'title') {
       const text = literal(),
         start = time(),
@@ -293,6 +330,36 @@ export function compile(source: string): Film {
       return
     }
     once(cmd)
+    if (cmd === 'focus') {
+      const world = film.scenes.find((w) => w.id === s.scene)!
+      const from = actor(world, id()).id
+      let to = from,
+        start = 0,
+        end = s.frames
+      if (items[0] === 'to') {
+        items.shift()
+        to = actor(world, id()).id
+        expect('during')
+        start = time()
+        end = time()
+        if (start >= end || end > s.frames) fail('Focus pull must fit inside the shot')
+      }
+      expect('blur')
+      s.focus = { from, to, start, end, strength: num(0, 2) }
+      return
+    }
+    if (cmd === 'grade') {
+      const g = read('grade')
+      if (g !== 'warm' && g !== 'cool' && g !== 'noir') fail('Use warm, cool or noir')
+      s.grade = g
+      return
+    }
+    if (cmd === 'shutter') {
+      const angle = num(1, 360)
+      expect('samples')
+      s.shutter = { angle, samples: num(2, 8, true) }
+      return
+    }
     if (cmd === 'beat') {
       s.beat = literal()
       return

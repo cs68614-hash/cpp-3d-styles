@@ -6,13 +6,39 @@ Write multi-shot 3D films as editable `.film` scripts. Place actors once, animat
 
 ![VideoDSL Studio with a three-shot flyby](docs/video-dsl-studio.png)
 
+## Dialogue to shots · v0.3
+
+After [setup](#quick-start), run `npm run story` and open [Story Studio](http://127.0.0.1:4175/). Edit [Last Light](examples/last-light.story) or load [Echo](examples/echo.story) for a flashback with silent reactions. Click a line to inspect its shot. Use Apply to preview changes, Board for a contact sheet and Export MP4 for a local render.
+
+```text
+story "借来的光" rooftop
+小橘：还记得那年的灯会吗？
+阿蓝（歪头） 30f
+cut festival
+阿蓝（亮灯）：给你留的。
+```
+
+The local planner stages two articulated robots, assigns shots, moves the camera and times subtitles. It uses fixed rules and three sets. Download the expanded `.director` file for individual edits or `.film` for exact keyframes. The [Chinese guide](docs/story.zh-CN.md) covers gestures, focus pulls, motion blur, GLB clip blending and optional macOS Mandarin voices.
+
+![Last Light storyboard with five shots](docs/last-light.png)
+
+```sh
+node video/cli.ts check examples/echo.story --json
+node video/cli.ts plan examples/echo.story -o out/echo.director
+node video/cli.ts lower out/echo.director -o out/echo.film
+node video/cli.ts board examples/echo.story -o out/echo.png
+node video/cli.ts render examples/echo.story -o out/echo.mp4
+```
+
+Add `--voices` on macOS with an installed Mandarin system voice, or use `--audio mix.wav` for an existing soundtrack. Both are optional and mutually exclusive.
+
 ## Director DSL · v0.2
 
 Write shots in terms of framing, camera moves and timed actions. Each scene resumes its own clock after a cutaway. The compiler expands the director script into editable VideoDSL, including camera paths and actor poses. Script errors point back to the original line. See the [中文导演稿指南](docs/director.zh-CN.md) and [Paper Moon source](examples/paper-moon.director).
 
 ![Paper Moon shot board](docs/paper-moon.png)
 
-After installation, run `npm run director` and open [the director example](http://127.0.0.1:4174/). Use Board for a contact sheet or Export MP4 for a local silent movie. Open reads another .film or .director file. The server exposes only the models declared at startup.
+After installation, run `npm run director` and open [the director example](http://127.0.0.1:4174/). Use Board for a contact sheet or Export MP4 for a local silent movie. Open reads .story, .director and .film files. The server exposes only the models declared at startup.
 
 ```sh
 node video/cli.ts check examples/paper-moon.director --json

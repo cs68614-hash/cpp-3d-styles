@@ -41,10 +41,10 @@ take pass dusk 3s {
 
 ## 编辑与导出
 
-- **Open** 在浏览器内打开本地导演稿或 .film。**Apply** 重新编译，快捷键为 ⌘/Ctrl + Enter。编译错误显示在编辑区下方，行号对应原始文件。
+- **Open** 在浏览器内打开本地 .story、.director 或 .film。**Apply** 重新编译，快捷键为 ⌘/Ctrl + Enter。编译错误显示在编辑区下方，行号对应原始文件。
 - **.director** 下载原稿。**.film** 下载展开后的执行脚本。两者独立，后续修改执行脚本不会回写导演稿。浏览器刷新会重新读取服务器启动时的内容，刷新前请先保存。
 - **Board** 导出分镜表，包含每个镜头的中间帧、时间范围与 beat 文本，单张最多 64 个镜头。它方便筛查构图，无法反映完整动作。使用时间线和逐帧按钮检查切点附近。
-- **Export MP4** 会应用当前文本并在本机导出静音视频。点击 Cancel 可中止。导出过程中可以编辑下一版，当前任务使用点击时的快照。浏览器每次只处理一份不超过 4 MiB 的脚本。
+- **Export MP4** 会应用当前文本并在本机导出视频，默认静音。带对白的脚本可在 macOS 上开启[普通话配音](story.zh-CN.md)。点击 Cancel 可中止。导出过程中可以编辑下一版，当前任务使用点击时的快照。浏览器每次只处理一份不超过 4 MiB 的脚本。
 - 带外部音轨时使用命令行 `render ... --audio mix.wav`。使用 GLB 时请用包含模型声明的原稿启动服务器，Open 无法授权访问新模型。C++ 底片须预先准备好，具体见[原版说明](video-dsl.zh-CN.md)。
 
 ```sh
@@ -72,7 +72,7 @@ node video/cli.ts render examples/paper-moon.director -o out/paper-moon.mp4
 | `frame full bird span 6 lens 50 yaw -20 pitch 8` | 跟随主体世界坐标。span 指目标平面宽度，lens 为毫米数，yaw 和 pitch 单位为度。正 pitch 表示机位升高。 |
 | `push 20%`、`pull 30%`、`orbit -45` | 分别为推近、拉远、水平环绕。每镜最多选一项。省略时相对目标的机位保持固定。 |
 | `mood twilight` | 预设天空、地平线、环境光和方向光。另有 moonlight、daylight、studio。 |
-| `cast bird crane #ff4433` | 添加可动折纸鹤，朝 +X。还可用 lantern。均可使用 at、rotate、scale、parent。 |
+| `cast bird crane #ff4433` | 添加可动折纸鹤，朝 +X。还可用 lantern 和 [robot](story.zh-CN.md)。均可使用 at、rotate、scale、parent。 |
 | `flap bird 3` | 在当前镜头里完成三次对称扇翼。 |
 | `scatter sparks glow gold 50 in (-8,0,-4) (8,4,1) size 0.1 0.6 seed 9` | 在两个角点之间生成可整体运动的物体组。gold 必须是已声明的材质。保持种子与参数即可复现场景。 |
 

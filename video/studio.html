@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-voices="no">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>VideoDSL · Studio</title>
@@ -371,6 +371,86 @@
     #movie {
       min-width: 102px;
     }
+    #plan,
+    #dub {
+      font: 12px var(--mono);
+      padding: 6px 9px;
+    }
+    #dub[aria-pressed='true'] {
+      background: #243e38;
+      color: #a4edd3;
+      border-color: #42695a;
+    }
+    #cueSheet {
+      border-top: 1px solid var(--line);
+      max-height: 48%;
+      overflow: auto;
+      padding: 15px 15px 10px;
+    }
+    #cueSheet .meta {
+      display: flex;
+      justify-content: space-between;
+      margin: 0 3px 12px;
+    }
+    #cueList button {
+      display: flex;
+      width: 100%;
+      padding: 10px;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      border: 1px solid transparent;
+    }
+    #cueList .active {
+      background: #403027;
+      border-color: #6c4935;
+    }
+    #cueList span {
+      font: 11px var(--mono);
+      color: #a1b2bc;
+    }
+    #cueList strong {
+      flex: 1;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+    }
+    #cueList .active span {
+      color: var(--orange);
+    }
+    #cueList em {
+      font: 11px var(--mono);
+      color: #b7bcc0;
+    }
+    #cueList button + button {
+      margin-top: 3px;
+    }
+    .tools {
+      gap: 8px;
+    }
+    #voices {
+      display: flex;
+      align-items: center;
+      justify-content: end;
+      gap: 8px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 820px) {
+      #cueSheet {
+        height: 40%;
+      }
+      #voices {
+        gap: 4px;
+      }
+      #voices button {
+        padding: 6px;
+        font-size: 11px;
+      }
+    }
     @media (max-width: 465px) {
       .brand {
         font-size: 0 !important;
@@ -456,17 +536,18 @@
     <div class="spacer"></div>
     <span id="film"></span>
     <div class="spacer"></div>
-    <input hidden type="file" id="file" accept=".film,.director" />
+    <input hidden type="file" id="file" accept=".film,.director,.story" />
     <button id="open">Open</button>
     <button id="save">↓ .film</button>
     <button id="lower" hidden title="Download expanded VideoDSL">↓ .film</button>
-    <button id="movie" class="accent" title="Apply and render a silent H.264 movie">Export MP4</button>
+    <button id="movie" class="accent" title="Apply and export an H.264 movie">Export MP4</button>
   </header>
   <main>
     <aside>
       <div class="tools">
         <label id="sourceLabel" for="editor">SOURCE</label>
         <div class="spacer"></div>
+        <button id="plan" hidden title="Download editable director script">↓ .director</button>
         <button id="apply" class="accent">Apply &nbsp; ⌘ ↵</button>
       </div>
       <div class="source">
@@ -478,6 +559,10 @@
           autocomplete="off"
           autocapitalize="off"
         ></textarea>
+      </div>
+      <div id="cueSheet" hidden>
+        <div class="meta">SHOT LIST <span id="shotInfo"></span></div>
+        <div id="cueList"></div>
       </div>
       <footer id="status" role="status">Opening project…</footer>
     </aside>
@@ -495,7 +580,16 @@
           ><button aria-label="Play" id="play">▶</button
           ><button id="next" aria-label="Next frame">❯</button>
         </div>
-        <button id="still">↓ PNG</button>
+        <div id="voices">
+          <button
+            id="dub"
+            aria-pressed="false"
+            hidden
+            title="Local macOS Mandarin speech for playback and export"
+          >
+            配音</button
+          ><button id="still">↓ PNG</button>
+        </div>
       </div>
     </section>
     <section class="timeline">
