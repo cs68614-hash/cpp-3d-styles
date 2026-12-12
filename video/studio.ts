@@ -32,6 +32,8 @@ window.renderFrame = async (n) => {
   await projector.draw(n)
 }
 
+const track = document.documentElement.dataset.voices === 'track'
+const trackName = track ? '音轨' : '配音'
 const voice = new Audio()
 let voiceCode = '',
   voiceUrl = '',
@@ -42,14 +44,14 @@ function resetDub() {
   if (voiceUrl) URL.revokeObjectURL(voiceUrl)
   voiceUrl = voiceCode = ''
   $('dub').setAttribute('aria-pressed', 'false')
-  $('dub').textContent = '配音'
+  $('dub').textContent = trackName
 }
 async function toggleDub() {
   pause()
   if (preparing) return
   if (voiceCode) {
     resetDub()
-    message('已关闭配音')
+    message('已关闭' + trackName)
     return
   }
   const code = editor.value
@@ -60,7 +62,7 @@ async function toggleDub() {
     }
     preparing = true
     $('dub').textContent = '生成中'
-    message('正在本机合成普通话对白…')
+    message(track ? '正在载入音轨…' : '正在本机合成普通话对白…')
     const r = await fetch('/speech', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-videodsl' },
@@ -70,7 +72,7 @@ async function toggleDub() {
     const blob = await r.blob()
     if (applied !== code || editor.value !== code) {
       resetDub()
-      message('脚本已修改，请重新生成配音')
+      message('脚本已修改，请重新启用' + trackName)
       return
     }
     pause()
@@ -78,8 +80,8 @@ async function toggleDub() {
     voice.src = voiceUrl
     voiceCode = code
     $('dub').setAttribute('aria-pressed', 'true')
-    $('dub').textContent = '配音 ✓'
-    message('普通话配音已开启 · 预览与导出')
+    $('dub').textContent = trackName + ' ✓'
+    message((track ? '外部音轨' : '普通话配音') + '已开启 · 预览与导出')
   } catch (e) {
     resetDub()
     error(e)
@@ -183,8 +185,13 @@ function toggle() {
 }
 function load() {
   if (voiceCode && voiceCode !== applied) resetDub()
+  if (track) {
+    $('dub').title = '启动时指定的音轨 · 预览与导出'
+    if (!voiceCode && !preparing) $('dub').textContent = trackName
+  }
   $('dub').hidden =
-    document.documentElement.dataset.voices !== 'yes' || !film.shots.some((s) => s.lines?.length)
+    !track &&
+    (document.documentElement.dataset.voices !== 'yes' || !film.shots.some((s) => s.lines?.length))
   $('cueSheet').hidden = !film.shots.some((s) => s.lines?.length)
   $('shotInfo').textContent = film.shots.length + ' / ' + (film.frames / film.fps).toFixed(2) + 's'
   $('cueList').replaceChildren(
@@ -289,7 +296,7 @@ function highlight() {
   for (const line of lines) {
     const row = document.createElement('div')
     const re =
-      /"(?:\\.|[^"\\])*"|\/\/.*|#[\da-fA-F]{6}|\b(?:story|cut|focus|shutter|grade|act|say|look|play|speech|director|cast|take|mood|frame|orbit|push|pull|move|resize|turn|flap|beat|horizon|film|scene|group|mesh|model|key|scatter|shot|mat|sun|ambient|point|sky|camera|title|plate|stars|fade|fog)\b|-?\d+(?:\.\d+)?(?:s|fps|f)?/g
+      /"(?:\\.|[^"\\])*"|\/\/.*|#[\da-fA-F]{6}|\b(?:story|cut|ocean|swell|clouds|rain|float|beam|flash|focus|shutter|grade|act|say|look|play|speech|director|cast|take|mood|frame|orbit|push|pull|move|resize|turn|flap|beat|horizon|film|scene|group|mesh|model|key|scatter|shot|mat|sun|ambient|point|sky|camera|title|plate|stars|fade|fog)\b|-?\d+(?:\.\d+)?(?:s|fps|f)?/g
     let index = 0
     for (const m of line.matchAll(re)) {
       row.append(line.slice(index, m.index))
@@ -313,6 +320,8 @@ function highlight() {
 }
 async function studio() {
   editor.value = applied = await ready
+  const bookmark = /^#frame=(\d+)$/.exec(location.hash)
+  if (bookmark) frame = Math.min(film.frames - 1, Number(bookmark[1]))
   highlight()
   load()
   editor.onscroll = sync
@@ -345,6 +354,7 @@ async function studio() {
     setTimeout(() => URL.revokeObjectURL(url), 2000)
   }
   $('dub').onclick = toggleDub
+  if (track) void toggleDub()
   $('plan').onclick = () => {
     try {
       const { plan } = project(editor.value)
@@ -399,10 +409,18 @@ async function studio() {
       const speak = voiceCode === code
       controller = new AbortController()
       movie.textContent = 'Cancel'
-      message('Rendering ' + result.film.frames + ' frames · ' + (speak ? 'Mandarin' : 'silent MP4'))
+      message(
+        'Rendering ' +
+          result.film.frames +
+          ' frames · ' +
+          (speak ? (track ? 'soundtrack' : 'Mandarin') : 'silent MP4'),
+      )
       const response = await fetch('/render', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-videodsl', 'X-Mandarin': speak ? '1' : '0' },
+        headers: {
+          'Content-Type': 'application/x-videodsl',
+          [track ? 'X-Soundtrack' : 'X-Mandarin']: speak ? '1' : '0',
+        },
         body: code,
         signal: controller.signal,
       })

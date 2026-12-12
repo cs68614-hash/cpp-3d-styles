@@ -128,6 +128,44 @@ try {
   )
   assert(audio.length >= 15500 && audio.subarray(0, 3000).some((b) => b > 20), 'Audio or padding missing')
   console.log('GLB motion, cut continuity, audio padding and MP4 verified')
+  // Revisit the same instant after advancing to a dark frame. A history-dependent
+  // simulation would change the second flash or the geometry under it.
+  writeFileSync(
+    join(dir, 'sea.film'),
+    `film "Lights" 320x180 24fps
+scene inlet {
+  sky #102633
+  horizon #47617a
+  ocean #142942 swell 0.6 speed 1
+  rain 0.2 wind -2
+  clouds 0.7 drift 1
+  group boat
+  float boat length 12
+  group lamp at (0,2,0) parent boat
+  beam lamp #ffab23 3 range 25 angle 6
+  flash lamp 0f 3f
+}
+shot a inlet 1f from 1f {
+  camera (0,2,8) aim (0,2,0) lens 35
+}
+shot b inlet 1f from 4f {
+  camera (0,2,8) aim (0,2,0) lens 35
+}
+shot c inlet 1f from 1f {
+  camera (0,2,8) aim (0,2,0) lens 35
+}`,
+  )
+  cli('render', 'sea.film', '-o', 'sea.mp4')
+  const sea = execFileSync(
+    'ffmpeg',
+    ['-v', 'error', '-i', 'sea.mp4', '-f', 'rawvideo', '-pix_fmt', 'gray', 'pipe:1'],
+    { cwd: dir },
+  )
+  const diff = (k: number) =>
+    sea.subarray(0, size).reduce((sum, y, i) => sum + Math.abs(y - sea[k * size + i]), 0) / size
+  assert(diff(1) > 10, 'Signal should visibly switch off')
+  assert(diff(2) < 3, 'Seeking changed the scene')
+  console.log('Ocean, weather, visible signal and repeated frame verified')
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

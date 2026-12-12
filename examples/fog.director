@@ -1,0 +1,32 @@
+director "雾中示位" 960x408 24fps
+scene strait {
+  sky #172439
+  horizon #486778
+  ambient 0.45
+  sun evening #ffcea2 1.4 at (-3,3,-1)
+  clouds 0.85 drift 1
+  ocean #123847 swell 0.7 speed 1
+  rain 0.4 wind -4
+
+  mat paint #572e24
+  group hull at (-2,0,0)
+  mesh fishing trawler paint parent hull
+  float hull length 11
+  group lamp at (0.5,4.55,0) parent hull rotate (0,78,0)
+  beam lamp #ffce86 3 range 40 angle 6
+  flash lamp 1s 2s
+  flash lamp 3s 5s
+}
+take first strait 3s {
+  beat "第一道光扫向远处"
+  frame full (1,3,0) span 31 lens 45 pitch 1
+  move hull (0,0,0) linear
+  turn lamp (0,58,0)
+}
+take second strait 3s {
+  beat "跟随船灯，直到光束熄灭"
+  frame medium lamp span 14 lens 45 yaw 12
+  move hull (2,0,0) linear
+  turn lamp (0,30,0)
+  fade 0f 12f
+}

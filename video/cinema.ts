@@ -1,3 +1,4 @@
+import { lightUniforms, shafts } from './weather.ts'
 import * as T from 'three'
 import type { Actor, Focus, Shot } from './compiler.ts'
 
@@ -73,6 +74,9 @@ export class Lens {
       new T.PlaneGeometry(2, 2),
       new T.ShaderMaterial({
         uniforms: {
+          ...lightUniforms(),
+          unproject: { value: new T.Matrix4() },
+          eyeToWorld: { value: new T.Matrix4() },
           colorTex: { value: this.target.texture },
           depthTex: { value: this.target.depthTexture },
           pixel: { value: new T.Vector2(1 / w, 1 / h) },
@@ -90,6 +94,7 @@ export class Lens {
         uniform sampler2D colorTex,depthTex;
         uniform vec2 pixel,nearFar;
         uniform float focus,strength,grade;
+        ${shafts}
         float coc(vec2 p) {
           float d=texture2D(depthTex,p).x;
           float reciprocal=mix(1./nearFar.x,1./nearFar.y,d);
@@ -112,6 +117,12 @@ export class Lens {
               mass+=w;
             }
             c/=mass;
+          }
+          if(count>0){
+             float z=1./mix(1./nearFar.x,1./nearFar.y,texture2D(depthTex,vUv).x);
+             vec3 scatter=mist(vUv,z);
+             c.rgb+=scatter;
+             c.a=max(c.a,clamp(max(scatter.r,max(scatter.g,scatter.b)),0.,1.));
           }
           if(grade>0.){
             vec3 rgb=c.rgb/max(c.a,.001);
@@ -137,6 +148,7 @@ export class Lens {
     shot: Shot,
     local: number,
     objects: Map<string, T.Object3D>,
+    lights?: ReturnType<typeof lightUniforms>,
   ) {
     gl.setRenderTarget(this.target)
     try {
@@ -145,6 +157,13 @@ export class Lens {
       gl.setRenderTarget(null)
     }
     const u = this.quad.material.uniforms
+    u.count.value = lights?.count.value ?? 0
+    if (lights) {
+      u.weatherTime.value = lights.weatherTime.value
+      u.unproject.value.copy(camera.projectionMatrixInverse)
+      u.eyeToWorld.value.copy(camera.matrixWorld)
+      for (const name of ['axes', 'lamps', 'tints'] as const) u[name].value = lights[name].value
+    }
     u.nearFar.value.set(camera.near, camera.far)
     u.grade.value = shot.grade ? ['', 'warm', 'cool', 'noir'].indexOf(shot.grade) : 0
     u.strength.value = shot.focus?.strength ?? 0

@@ -9,5 +9,5 @@
     "types": ["node"],
     "skipLibCheck": true
   },
-  "include": ["video/**/*.ts"]
+  "include": ["video/**/*.ts", "examples/reply-sound.ts"]
 }

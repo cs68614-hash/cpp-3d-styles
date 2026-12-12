@@ -2,7 +2,7 @@
   "name": "cpp-3d-styles-videodsl",
   "private": true,
   "type": "module",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "engines": {
     "node": ">=22.18"
   },
@@ -13,6 +13,7 @@
     "check": "tsc --noEmit",
     "test:render": "node video/smoke.ts",
     "director": "node video/cli.ts studio examples/paper-moon.director --port 4174",
+    "coast": "node video/cli.ts studio examples/reply.film --port 4176",
     "story": "node video/cli.ts studio examples/last-light.story --port 4175"
   },
   "dependencies": {

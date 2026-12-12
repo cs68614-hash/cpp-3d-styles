@@ -1,3 +1,5 @@
+import { weather } from './weather.ts'
+import { maritime } from './maritime.ts'
 import { aim, pose } from './framing.ts'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -157,6 +159,7 @@ function buildWorld(world: World, assets: Map<string, GLTF>) {
   if (world.fog) scene.fog = new T.FogExp2(world.sky, world.fog)
   const stars = world.stars ? starfield(world.stars) : undefined
   if (stars) scene.add(stars)
+  const details: (() => void)[] = []
   const geo = new Map<string, T.BufferGeometry>()
   let halo: T.CanvasTexture | undefined
   const shades = new Map<string, T.MeshBasicMaterial>()
@@ -174,7 +177,11 @@ function buildWorld(world: World, assets: Map<string, GLTF>) {
         obj.add(root)
         if (a.clip || a.cues) mixers.push(animator(a, root, asset.animations))
       }
-      if (a.material && (a.kind === 'glow' || a.kind === 'shade')) {
+      if (a.material && ['trawler', 'lighthouse', 'shoal'].includes(a.kind)) {
+        const part = maritime(a.kind, world.materials.find((m) => m.id === a.material)!.color)
+        obj.add(part.root)
+        details.push(part.dispose)
+      } else if (a.material && (a.kind === 'glow' || a.kind === 'shade')) {
         const m = world.materials.find((x) => x.id === a.material)!
         if (a.kind === 'shade') {
           if (!geo.has('shade')) geo.set('shade', geometry('shade'))
@@ -241,11 +248,13 @@ function buildWorld(world: World, assets: Map<string, GLTF>) {
     const parent = a.parent ? objects.get(a.parent)! : scene
     parent.add(obj)
   }
+  const fx =
+    world.clouds || world.ocean || world.rain || world.beams ? weather(world, scene, objects) : undefined
   function update(frame: number, fps: number) {
     for (const mixer of mixers) mixer.sample(frame, fps)
     for (const a of world.actors) {
       const obj = objects.get(a.id)!
-      pose(obj, a, world, frame)
+      pose(obj, a, world, frame, fps)
       if (a.count > 1)
         obj.children.forEach((child, i) => {
           child.position
@@ -256,6 +265,8 @@ function buildWorld(world: World, assets: Map<string, GLTF>) {
     }
   }
   function dispose() {
+    fx?.dispose()
+    details.forEach((f) => f())
     mixers.forEach((m) => m.dispose())
     shades.forEach((m) => m.dispose())
     scene.traverse((obj) => {
@@ -271,7 +282,7 @@ function buildWorld(world: World, assets: Map<string, GLTF>) {
     stars?.geometry.dispose()
     stars?.material.dispose()
   }
-  return { scene, stars, objects, update, dispose }
+  return { scene, stars, objects, update, dispose, fx }
 }
 
 export class Projector {
@@ -352,9 +363,10 @@ export class Projector {
       stage.update(shot.from + local, fps)
       aim(c, stage.objects, shot, local)
       stage.stars?.position.copy(c.position)
-      if (shot.focus || shot.grade) {
+      stage.fx?.prepare(this.gl, c, shot.from + local, fps)
+      if (shot.focus || shot.grade || world.beams) {
         this.lens ??= new Lens(w, h)
-        this.lens.draw(this.gl, stage.scene, c, shot, local, stage.objects)
+        this.lens.draw(this.gl, stage.scene, c, shot, local, stage.objects, stage.fx?.lights)
       } else this.gl.render(stage.scene, c)
       ctx.fillStyle = world.sky
       if (world.horizon && !img) {

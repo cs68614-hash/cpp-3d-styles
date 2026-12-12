@@ -14,6 +14,7 @@ export type Actor = Transform & {
   file?: string
   clip?: string
   cues?: ClipCue[]
+  floatLength?: number
   points?: [Vec, Vec, Vec]
   count: number
   step: Vec
@@ -21,7 +22,19 @@ export type Actor = Transform & {
 export type Material = { id: string; color: string; rough: number; metal: number; glow: number }
 export type Key = { frame: number; value: Vec; ease: string }
 export type Tracks = Record<string, Key[]>
+export type Beam = {
+  anchor: string
+  color: string
+  power: number
+  range: number
+  angle: number
+  flashes: [number, number][]
+}
 export type World = {
+  ocean?: { color: string; swell: number; speed: number }
+  clouds?: { cover: number; drift: number }
+  rain?: { amount: number; wind: number }
+  beams?: Beam[]
   id: string
   sky: string
   horizon?: string
@@ -95,6 +108,9 @@ const shapes = [
   'facet',
   'glow',
   'ridge',
+  'lighthouse',
+  'trawler',
+  'shoal',
 ]
 const zero = (): Vec => [0, 0, 0]
 export function compile(source: string): Film {
@@ -197,6 +213,62 @@ export function compile(source: string): Film {
   }
   function sceneLine(w: World, cmd: string) {
     if (cmd === 'key') return key(w)
+    if (cmd === 'ocean') {
+      once(cmd)
+      const tint = color()
+      expect('swell')
+      const swell = num(0, 3)
+      expect('speed')
+      w.ocean = { color: tint, swell, speed: num(0, 4) }
+      return
+    }
+    if (cmd === 'clouds') {
+      once(cmd)
+      const cover = num(0, 1)
+      expect('drift')
+      w.clouds = { cover, drift: num(-10, 10) }
+      return
+    }
+    if (cmd === 'rain') {
+      once(cmd)
+      const amount = num(0, 1)
+      expect('wind')
+      w.rain = { amount, wind: num(-15, 15) }
+      return
+    }
+    if (cmd === 'float') {
+      const a = actor(w, id())
+      if (!w.ocean || a.parent || a.color || a.floatLength)
+        fail('Float a root object once after declaring ocean')
+      expect('length')
+      a.floatLength = num(0.2, 200)
+      return
+    }
+    if (cmd === 'beam') {
+      const anchor = id()
+      if (actor(w, anchor).kind !== 'group') fail('Beam requires a group as its anchor')
+      const beams = (w.beams ??= [])
+      if (beams.length >= 4 || beams.some((b) => b.anchor === anchor))
+        fail('Use up to four beams on distinct groups')
+      const tint = color(),
+        power = num(0, 10)
+      expect('range')
+      const range = num(1, 2000)
+      expect('angle')
+      beams.push({ anchor, color: tint, power, range, angle: num(1, 40), flashes: [] })
+      return
+    }
+    if (cmd === 'flash') {
+      const name = id()
+      const b =
+        w.beams?.find((b) => b.anchor === name) ?? fail('Declare beam ' + name + ' before using flash')
+      const start = time(),
+        end = time()
+      if (end <= start || start < (b.flashes.at(-1)?.[1] ?? 0))
+        fail('Use ordered, non-overlapping flash intervals')
+      b.flashes.push([start, end])
+      return
+    }
     if (cmd === 'play') {
       const a = actor(w, id())
       if (!a.file) fail('play requires a model')
@@ -297,6 +369,8 @@ export function compile(source: string): Film {
         a.step = vec()
       } else fail('Invalid ' + cmd + ' option ' + op)
     }
+    if (['lighthouse', 'shoal', 'trawler'].includes(a.kind) && a.count > 1)
+      fail('Declare each detailed mesh separately')
     if (cmd === 'sun' && !a.position.some(Boolean))
       fail('Place the sun away from the origin with at (x,y,z)')
     if (w.actors.reduce((sum, x) => sum + x.count, 0) + a.count > 2000)

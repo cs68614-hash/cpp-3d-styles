@@ -62,6 +62,16 @@ take pass dusk 3s {
 - move ID V [during START END] [EASE], turn ID V ... and resize ID V ... target absolute local position, XYZ degrees and positive scale. Default interval is the whole take, easing smooth. Times can be seconds, frames or percentages of take length. Leave gaps to hold a pose. Order actions by time on each channel and avoid overlap. Do not mix these with scene keys for the same channel.
 - flap ID CYCLES animates a crane across this take. Use positive integers with at least two frames per cycle. title, fade and plate use the .film syntax. See examples/paper-moon.director.
 
+## Weather, water and signalling
+
+Use these scene statements in .director and .film. See examples/fog.director and examples/reply.film. Use one unit per metre and keep the camera above the highest waves.
+
+- clouds 0.84 drift 1.8 uses sky and horizon colors. Cover 0–1, drift −10 to 10. This opaque sky covers plates. rain 0.77 wind -3 sets amount 0–1 and X wind −15 to 15.
+- ocean #0b2530 swell 0.96 speed 1 sets the sea at Y=0. Swell 0–3, speed 0–4. Use float ID length 11 on a declared root object after ocean. Length 0.2–200 along X. The first four floating objects have waterline foam.
+- mesh ID lighthouse|shoal|trawler MAT uses a declared material for the paint or rocks. Keep repeat off. Trawler faces +X. Place a lamp group at (0.5,4.52,0) relative to a trawler or (0,15.8,0) relative to the lighthouse base. Use a parent group to move the model and lamp together.
+- beam GROUP #ffd18a 3 range 80 angle 6 emits along local +Z. Use up to four groups with one beam each. Power 0–10, range 1–2000, half angle 1–40 degrees. Optional flash GROUP 1s 2s restricts emission to one or more ordered non-overlapping scene-time intervals. Animate the group with rotation keys or turn.
+- Studio accepts --audio mix.wav. Toggle the external soundtrack for playback and export. Re-enable it after editing.
+
 ## Performance and optics
 
 - In a take, use act ID nod, look ID left|right|up|down|front and say ID "text" for a robot. Each accepts optional during START END. Leave time for the movement. Avoid overlapping gestures on the same joint. Look holds its final pose. Say schedules subtitles, optional speech and a rhythmic mouth animation. Use speech ID "text" START END for other actors or in a .film shot, in seconds or frames, without overlapping dialogue.

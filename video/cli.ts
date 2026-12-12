@@ -32,7 +32,7 @@ const usage = `VideoDSL v1
   npm run film -- board script.director -o board.png
   npm run film -- check script.film [--json]
   npm run film -- compile script.film [-o film.json]
-  npm run film -- studio script.film [--port 4173]
+  npm run film -- studio script.film [--port 4173] [--audio mix.wav]
   npm run film -- still script.film --frame 24 -o frame.png
   npm run film -- render script.film -o movie.mp4 [--audio mix.wav | --voices]
   npm run film -- plate 503 [--cpp]`
@@ -51,7 +51,12 @@ function modelFiles(input: string, film: Film) {
 }
 // The preview endpoint only accepts a same-origin script, never paths, commands or build requests.
 // The nested headless renderer serves assets read-only and cannot start another export.
-async function downloadMovie(req: IncomingMessage, res: ServerResponse, files: Map<string, string>) {
+async function downloadMovie(
+  req: IncomingMessage,
+  res: ServerResponse,
+  files: Map<string, string>,
+  track?: string,
+) {
   const buffers: Buffer[] = []
   let bytes = 0
   for await (const chunk of req) {
@@ -76,8 +81,34 @@ async function downloadMovie(req: IncomingMessage, res: ServerResponse, files: M
   const folder = mkdtempSync(join(tmpdir(), 'videodsl-'))
   try {
     const path = join(folder, 'render.mp4')
-    const voices = req.headers['x-mandarin'] === '1' || req.url === '/speech'
-    const mix = voices ? await dub(film, folder) : undefined
+    const audible =
+      req.headers['x-mandarin'] === '1' || req.headers['x-soundtrack'] === '1' || req.url === '/speech'
+    let mix = audible ? (track ?? (await dub(film, folder))) : undefined
+    if (track && req.url === '/speech') {
+      // Preview the startup track with the exact trim and silence used by MP4 export.
+      mix = join(folder, 'mix.wav')
+      const proc = spawn(
+        'ffmpeg',
+        [
+          '-v',
+          'error',
+          '-i',
+          resolve(track),
+          '-vn',
+          '-af',
+          'apad',
+          '-t',
+          String(film.frames / film.fps),
+          '-ar',
+          '48000',
+          '-ac',
+          '2',
+          mix,
+        ],
+        { stdio: 'ignore' },
+      )
+      if ((await once(proc, 'close'))[0] !== 0) throw Error('Cannot decode the supplied soundtrack')
+    }
     if (req.url === '/speech' && mix) {
       res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store' })
       await pipeline(createReadStream(mix), res)
@@ -96,7 +127,13 @@ async function downloadMovie(req: IncomingMessage, res: ServerResponse, files: M
   }
 }
 
-async function serve(source: string, port: number, files: Map<string, string>, allowExport = false) {
+async function serve(
+  source: string,
+  port: number,
+  files: Map<string, string>,
+  allowExport = false,
+  track?: string,
+) {
   let rendering = false
   const js = (
     await build({
@@ -137,7 +174,7 @@ async function serve(source: string, port: number, files: Map<string, string>, a
         return
       }
       rendering = true
-      void downloadMovie(req, res, files)
+      void downloadMovie(req, res, files, track)
         .catch((err) => {
           if (!res.headersSent)
             res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end(err.message)
@@ -154,7 +191,11 @@ async function serve(source: string, port: number, files: Map<string, string>, a
           .toString()
           .replace(
             'data-voices="no"',
-            process.platform === 'darwin' ? 'data-voices="yes"' : 'data-voices="no"',
+            track
+              ? 'data-voices="track"'
+              : process.platform === 'darwin'
+                ? 'data-voices="yes"'
+                : 'data-voices="no"',
           ),
       )
     if (path === '/studio.js') return send('text/javascript', js)
@@ -215,18 +256,32 @@ async function exportFilm(
     })
     try {
       const page = await browser.newPage()
-      page.on('pageerror', (e) => console.error(e.message))
+      let renderError = ''
+      page.on('pageerror', (e) => {
+        renderError = e.message
+      })
+      page.on('console', (m) => {
+        if (m.type() === 'error' && /Shader Error|VALIDATE_STATUS|GL_INVALID/.test(m.text()))
+          renderError = m.text()
+      })
+      const checkGL = () => {
+        if (renderError) throw Error(renderError)
+      }
       await page.goto(app.url + '#export')
-      const image = async (f: number) =>
-        Buffer.from(
+      const image = async (f: number) => {
+        const buf = Buffer.from(
           await page.evaluate(async (n) => {
             await window.renderFrame(n)
             return document.querySelector('canvas')!.toDataURL('image/png').split(',')[1]
           }, f),
           'base64',
         )
+        checkGL()
+        return buf
+      }
       if (board) {
         const picture = await page.evaluate(async () => await window.renderBoard())
+        checkGL()
         writeFileSync(out, Buffer.from(picture.split(',')[1], 'base64'), { flag: 'wx' })
         return
       }
@@ -340,7 +395,7 @@ async function main() {
     board: ['output'],
     plate: ['cpp'],
     compile: ['output'],
-    studio: ['port'],
+    studio: ['port', 'audio'],
     check: ['json'],
     render: ['output', 'audio', 'voices'],
     still: ['frame', 'output'],
@@ -349,8 +404,7 @@ async function main() {
     if (!allowed[cmd].includes(flag)) throw Error('Unsupported option --' + flag + ' for ' + cmd)
   if (cmd === 'plate') return prepare(Number(input), values.cpp)
   if (cmd === 'studio' && values.port && !/^\d+$/.test(values.port)) throw Error('Expected a port number')
-  if (cmd === 'render' && values.audio && !existsSync(values.audio))
-    throw Error('Missing audio: ' + values.audio)
+  if (values.audio && !existsSync(values.audio)) throw Error('Missing audio: ' + values.audio)
   const source = readFileSync(input, 'utf8'),
     { film, script, plan } = project(source),
     out = values.output
@@ -423,7 +477,7 @@ async function main() {
   }
   for (const shot of film.shots) if (shot.plate) prepare(shot.plate.style)
   if (cmd === 'studio') {
-    const app = await serve(source, Number(values.port ?? 4173), files, true)
+    const app = await serve(source, Number(values.port ?? 4173), files, true, values.audio)
     console.log('VideoDSL Studio  ' + app.url)
     return
   }

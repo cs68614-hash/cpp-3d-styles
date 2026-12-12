@@ -1,14 +1,16 @@
+import { buoyancy } from './waves.ts'
 import * as T from 'three'
 import { sample, type Actor, type Film, type Shot, type World, type Vec } from './compiler.ts'
 
 // Shared between the WebGL renderer and the preflight check. Both evaluate
 // the same hierarchy and the same lens at an absolute position on the timeline.
-export function pose(obj: T.Object3D, actor: Actor, world: World, frame: number) {
+export function pose(obj: T.Object3D, actor: Actor, world: World, frame: number, fps: number) {
   const value = (key: 'position' | 'rotation' | 'scale') =>
     sample(world.tracks[actor.id + '.' + key], frame, actor[key])
   obj.position.set(...value('position'))
   obj.rotation.set(...(value('rotation').map(T.MathUtils.degToRad) as Vec))
   obj.scale.set(...value('scale'))
+  if (actor.floatLength && world.ocean) buoyancy(obj, actor.floatLength, world.ocean, frame / fps)
 }
 
 export function aim(
@@ -74,7 +76,7 @@ export function framingCheck(film: Film) {
         const frames = new Set([start, Math.floor((start + end) / 2), end - 1])
         for (let f = start; f < end; f += Math.max(1, Math.round(film.fps / 4))) frames.add(f)
         for (const f of [...frames].sort((a, b) => a - b)) {
-          for (const [id, obj] of objects) pose(obj, actors.get(id)!, world, s.from + f)
+          for (const [id, obj] of objects) pose(obj, actors.get(id)!, world, s.from + f, film.fps)
           aim(camera, objects, s, f)
           camera.updateMatrixWorld()
           const p = objects

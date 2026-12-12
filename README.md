@@ -6,6 +6,21 @@ Write multi-shot 3D films as editable `.film` scripts. Place actors once, animat
 
 ![VideoDSL Studio with a three-shot flyby](docs/video-dsl-studio.png)
 
+## Ocean and volumetric light · v0.4
+
+[The Answer](examples/reply.film) stages a lighthouse and a trawler in a rain squall. Set the sea state, steer spotlights with animated groups, time blue flashes and render live reflections. The example has five shots and a [procedural stereo soundtrack](examples/reply-sound.ts). See the [中文特效指南](docs/coast.zh-CN.md) or try the shorter [Director example](examples/fog.director).
+
+![Two lights meeting at sea](docs/coast.jpg)
+
+After [setup](#quick-start), generate the audio once and launch [Studio](http://127.0.0.1:4176/).
+
+```sh
+node examples/reply-sound.ts out/reply.wav
+npm run coast -- --audio out/reply.wav
+```
+
+To render from the terminal run `node video/cli.ts render examples/reply.film --audio out/reply.wav -o out/reply.mp4`.
+
 ## Dialogue to shots · v0.3
 
 After [setup](#quick-start), run `npm run story` and open [Story Studio](http://127.0.0.1:4175/). Edit [Last Light](examples/last-light.story) or load [Echo](examples/echo.story) for a flashback with silent reactions. Click a line to inspect its shot. Use Apply to preview changes, Board for a contact sheet and Export MP4 for a local render.
