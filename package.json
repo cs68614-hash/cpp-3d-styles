@@ -2,7 +2,7 @@
   "name": "cpp-3d-styles-videodsl",
   "private": true,
   "type": "module",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "engines": {
     "node": ">=22.18"
   },
@@ -13,6 +13,9 @@
     "check": "tsc --noEmit",
     "test:render": "node video/smoke.ts",
     "director": "node video/cli.ts studio examples/paper-moon.director --port 4174",
+    "setup:reverse": "uv venv --allow-existing .venv --python 3.12 && uv pip install -r video/inverse/requirements.txt",
+    "reverse": "node video/cli.ts studio examples/solve-551.film --port 4182",
+    "test:reverse": ".venv/bin/python -m unittest discover -s video/inverse",
     "cradle": "node video/cli.ts studio examples/cradle.film --port 4181",
     "props": "node video/cli.ts studio examples/props.director --port 4180",
     "street": "node video/cli.ts studio examples/street.director --port 4179",

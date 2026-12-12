@@ -1,0 +1,94 @@
+film "Video import · cradle" 1024x576 24fps
+
+// Set & materials from study 551. Camera and pendulum fitted from pixels.
+scene studio {
+  sky #1136ec
+  horizon #fddec7
+  sun key #ffffff 1 at (-0.47,0.862,0.392)
+
+  cradle count 5 radius 0.644 length 3.096 height 0.984
+  swing angle 55.8222 contact 23f interval 33f decay 0.13259 during 19f 143f
+  optics left #ff9931 middle #edf3ff glass #e10d26 ior 1.52
+  checker #0c0a1c #f6f7f5 size 1.1848341 reflect 0.134
+
+  pyramid #aa15c4 at (-11.65,0,-13.3) radius 3.6 height 5.43 yaw 9.7403
+  pyramid #fe3061 at (-6.29,0,-15.45) radius 2.16 height 3.54 yaw 35.5234
+  pyramid #0bcbdf at (11.63,0,-12.52) radius 3.26 height 5.178 yaw 49.2744
+}
+
+shot relay studio 144f {
+  shutter 114 samples 2
+  camera (3.428658,2.669433,10.776489) aim (-0.337578,1.967946,0) lens 31.302448
+  key camera.position 6f (3.395539,2.747812,10.789281) spline
+  key camera.aim 6f (-0.414699,1.967895,0) spline
+  key camera.lens 6f 31.317290 linear
+  key camera.position 12f (3.298439,2.824403,10.819052) spline
+  key camera.aim 12f (-0.359504,1.967914,0) spline
+  key camera.lens 12f 31.336410 linear
+  key camera.position 18f (3.142969,2.897486,10.863933) spline
+  key camera.aim 18f (-0.190294,1.967953,0) spline
+  key camera.lens 18f 31.365528 linear
+  key camera.position 24f (2.935160,2.966958,10.922358) spline
+  key camera.aim 24f (0.039354,1.967907,0) spline
+  key camera.lens 24f 31.411358 linear
+  key camera.position 30f (2.679432,3.031870,10.988664) spline
+  key camera.aim 30f (0.256468,1.968022,0) spline
+  key camera.lens 30f 31.467974 linear
+  key camera.position 36f (2.381566,3.089854,11.056787) spline
+  key camera.aim 36f (0.392069,1.967971,0) spline
+  key camera.lens 36f 31.529062 linear
+  key camera.position 42f (2.045719,3.140698,11.123639) spline
+  key camera.aim 42f (0.403329,1.967913,0) spline
+  key camera.lens 42f 31.598739 linear
+  key camera.position 48f (1.679058,3.183215,11.184398) spline
+  key camera.aim 48f (0.286422,1.967939,0) spline
+  key camera.lens 48f 31.672379 linear
+  key camera.position 54f (1.287142,3.217684,11.238536) spline
+  key camera.aim 54f (0.078521,1.967973,0) spline
+  key camera.lens 54f 31.760047 linear
+  key camera.position 60f (0.875923,3.241839,11.277158) spline
+  key camera.aim 60f (-0.154262,1.967647,0) spline
+  key camera.lens 60f 31.842000 linear
+  key camera.position 66f (0.451462,3.255057,11.298541) spline
+  key camera.aim 66f (-0.338063,1.964922,0) spline
+  key camera.lens 66f 31.917473 linear
+  key camera.position 72f (0.020819,3.260269,11.309238) spline
+  key camera.aim 72f (-0.414578,1.959737,0) spline
+  key camera.lens 72f 32.009978 linear
+  key camera.position 78f (-0.409933,3.254797,11.303713) spline
+  key camera.aim 78f (-0.359403,1.952646,0) spline
+  key camera.lens 78f 32.102897 linear
+  key camera.position 84f (-0.832275,3.238198,11.279365) spline
+  key camera.aim 84f (-0.190107,1.943778,0) spline
+  key camera.lens 84f 32.187742 linear
+  key camera.position 90f (-1.241253,3.212708,11.242103) spline
+  key camera.aim 90f (0.039384,1.933970,0) spline
+  key camera.lens 90f 32.272646 linear
+  key camera.position 96f (-1.630433,3.176841,11.191659) spline
+  key camera.aim 96f (0.256611,1.923385,0) spline
+  key camera.lens 96f 32.349595 linear
+  key camera.position 102f (-1.992919,3.132881,11.133626) spline
+  key camera.aim 102f (0.392123,1.912580,0) spline
+  key camera.lens 102f 32.426225 linear
+  key camera.position 108f (-2.323329,3.080952,11.070466) spline
+  key camera.aim 108f (0.403392,1.901727,0) spline
+  key camera.lens 108f 32.499683 linear
+  key camera.position 114f (-2.615099,3.021286,11.003561) spline
+  key camera.aim 114f (0.286447,1.891470,0) spline
+  key camera.lens 114f 32.555370 linear
+  key camera.position 120f (-2.863593,2.955021,10.939969) spline
+  key camera.aim 120f (0.078569,1.882463,0) spline
+  key camera.lens 120f 32.602193 linear
+  key camera.position 126f (-3.064416,2.885029,10.886306) spline
+  key camera.aim 126f (-0.154118,1.874616,0) spline
+  key camera.lens 126f 32.646780 linear
+  key camera.position 132f (-3.209974,2.811100,10.843224) spline
+  key camera.aim 132f (-0.337991,1.868644,0) spline
+  key camera.lens 132f 32.675198 linear
+  key camera.position 138f (-3.297475,2.734628,10.818476) spline
+  key camera.aim 138f (-0.414485,1.865035,0) spline
+  key camera.lens 138f 32.698035 linear
+  key camera.position 143f (-3.321172,2.670037,10.812059) spline
+  key camera.aim 143f (-0.376958,1.863796,0) spline
+  key camera.lens 143f 32.707365 linear
+}

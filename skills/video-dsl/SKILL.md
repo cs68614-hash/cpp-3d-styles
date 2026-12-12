@@ -7,6 +7,10 @@ description: Write, check, preview and render .story, .director and .film script
 
 Work at the repository root. For a script-only response return plain source in the requested language. Do not invent syntax or asset files. For a production request plan the beats in seconds, then write the script, check it, render proof frames around cuts, refine and export. Keep the editable script alongside the result. For new C++ study designs see the separate code-to-video-cpp workflow.
 
+## Reverse a local clip
+
+Run `node video/cli.ts reverse clip.mp4 -o output/new-name --verify --json`. Inspect keyframes.jpg and analysis.json before editing scene.film. Treat assumed fields and Vision labels as hypotheses. Compare the left source with the right render in compare.mp4, preserve observed shot boundaries and match the largest silhouette first. Check and re-render under a new name. Only the calibrated five-ball study has automatic camera refinement. See [import details](../../docs/reverse.zh-CN.md).
+
 ## Dialogue scripts
 
 For a short two-character exchange, use .story and keep the names consistent. The first character is the orange left robot, the other is teal. The local planner sets up blocking, lenses, cuts, actions and captions. No model call is needed. For other characters, locations or exact timing use .director.

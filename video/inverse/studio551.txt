@@ -1,0 +1,13 @@
+scene studio {
+  sky #1136ec
+  horizon #fddec7
+  sun key #ffffff 1 at (-0.47,0.862,0.392)
+
+  cradle count 5 radius 0.644 length 3.096 height 0.984
+  optics left #ff9931 middle #edf3ff glass #e10d26 ior 1.52
+  checker #0c0a1c #f6f7f5 size 1.1848341 reflect 0.134
+
+  pyramid #aa15c4 at (-11.65,0,-13.3) radius 3.6 height 5.43 yaw 9.7403
+  pyramid #fe3061 at (-6.29,0,-15.45) radius 2.16 height 3.54 yaw 35.5234
+  pyramid #0bcbdf at (11.63,0,-12.52) radius 3.26 height 5.178 yaw 49.2744
+}

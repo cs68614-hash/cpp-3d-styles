@@ -1,4 +1,5 @@
 import { bundled, materials, models, environments } from './library.ts'
+import { reverse, importVideo } from './reverse.ts'
 import { framingCheck } from './framing.ts'
 import { dub } from './speech.ts'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
@@ -30,6 +31,7 @@ const usage = `VideoDSL v1
   npm run film -- guide
   npm run film -- materials [--json]
   npm run film -- assets [--json]
+  npm run film -- reverse video.mp4 -o new-directory [--mode auto|cradle|layout] [--verify] [--no-vision] [--json]
   npm run film -- plan script.story [-o draft.director]
   npm run film -- lower script.director [-o script.film]
   npm run film -- board script.director -o board.png
@@ -175,11 +177,12 @@ async function serve(
       res.writeHead(403).end()
       return
     }
-    if ((path === '/render' || path === '/speech') && allowExport) {
+    if ((path === '/render' || path === '/speech' || path === '/reverse') && allowExport) {
       if (
         req.method !== 'POST' ||
         req.headers.origin !== 'http://' + host ||
-        req.headers['content-type'] !== 'application/x-videodsl'
+        req.headers['content-type'] !==
+          (path === '/reverse' ? 'application/octet-stream' : 'application/x-videodsl')
       ) {
         res.writeHead(403).end()
         return
@@ -189,7 +192,7 @@ async function serve(
         return
       }
       rendering = true
-      void downloadMovie(req, res, files, track)
+      void (path === '/reverse' ? importVideo(req, res) : downloadMovie(req, res, files, track))
         .catch((err) => {
           if (!res.headersSent)
             res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end(err.message)
@@ -395,6 +398,9 @@ async function main() {
     allowPositionals: true,
     options: {
       json: { type: 'boolean' },
+      verify: { type: 'boolean' },
+      mode: { type: 'string' },
+      'no-vision': { type: 'boolean' },
       voices: { type: 'boolean' },
       cpp: { type: 'boolean' },
       frame: { type: 'string' },
@@ -404,6 +410,19 @@ async function main() {
       help: { type: 'boolean' },
     },
   })
+  if (cmd === 'reverse' && !values.help) {
+    if (
+      !input ||
+      !values.output ||
+      extra.length ||
+      Object.keys(values).some((k) => !['mode', 'output', 'verify', 'no-vision', 'json'].includes(k))
+    )
+      throw Error(usage)
+    const result = await reverse(input, values.output, values, (source, film, out) =>
+      exportFilm(source, film, projectFiles(out, film), out),
+    )
+    return console.log(values.json ? JSON.stringify(result) : JSON.stringify(result, null, 2))
+  }
   if (cmd === 'materials' || cmd === 'assets') {
     if (input || Object.keys(values).some((k) => k !== 'json')) throw Error(usage)
     const info = {

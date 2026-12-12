@@ -6,6 +6,10 @@ Write multi-shot 3D films as editable `.film` scripts. Place actors once, animat
 
 ![VideoDSL Studio with a three-shot flyby](docs/video-dsl-studio.png)
 
+## Local video to DSL · v0.7
+
+After [setup](#quick-start), install uv and run `npm run setup:reverse`, then `npm run reverse`. Open a short clip in Studio or run `node video/cli.ts reverse clip.mp4 -o output/attempt --verify`. See the [import guide](docs/reverse.zh-CN.md) and [fitted example](examples/solve-551.film). Study 551 uses a calibrated rig. Other clips produce approximate blocking with shot cuts, motion and optional on-device Apple Vision labels.
+
 ## Study 551 in editable DSL
 
 Run `npm run cradle` after [setup](#quick-start) and step from [frame 23](http://127.0.0.1:4181/#frame=23) to 24. The WebGL version computes the moving spheres, reflections, refraction and checkerboard without a background clip. Try the [camera match](examples/cradle.film), [short director script](examples/cradle.director) or [seven-ball variation](examples/cradle-jade.director). See the [中文复刻说明](docs/cradle.zh-CN.md) for controls, limitations and comparison commands.

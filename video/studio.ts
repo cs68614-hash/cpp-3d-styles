@@ -520,16 +520,45 @@ async function studio() {
     if (!entry) return
     file.value = ''
     if (dirty && !confirm('Replace unsaved source with ' + entry.name + '?')) return
+    const video = /\.(mp4|mov|mkv|webm)$/i.test(entry.name)
+    const before = editor.value
+    const button = $<HTMLButtonElement>('open')
+    button.disabled = true
     try {
-      const text = await entry.text()
+      let text: string,
+        summary = ''
+      if (video) {
+        pause()
+        if (entry.size > 64 * 1024 * 1024) throw Error('请选择 64 MiB 以内的短视频')
+        message('正在本机分析视频，提取分镜与运动轨迹…')
+        const response = await fetch('/reverse', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: entry,
+        })
+        if (!response.ok) throw Error(await response.text())
+        const result = await response.json()
+        text = result.source
+        summary =
+          result.mode === 'cradle'
+            ? '已拟合牛顿摆机位与运动 · 布景来自 551 模板'
+            : '已生成 ' +
+              result.shots +
+              ' 镜头粗排 · ' +
+              (result.recognizer === 'Apple Vision' ? '本机 Vision 识别' : '颜色与光流估计')
+      } else text = await entry.text()
+      if (editor.value !== before) throw Error('编辑期间脚本已更改，已保留你的编辑')
       project(text)
       editor.value = text
       editor.scrollTop = editor.scrollLeft = frame = 0
-      dirty = false
+      dirty = video
       highlight()
       apply()
+      if (summary) message(summary)
     } catch (e) {
       error(e)
+    } finally {
+      button.disabled = false
     }
   }
   const movie = $('movie')
