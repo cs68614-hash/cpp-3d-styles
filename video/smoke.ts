@@ -188,10 +188,13 @@ shot lit bench 1f {
   post exposure 1
 }`
   writeFileSync(join(dir, 'look.film'), look.replace('mossy_rock', 'missing_asset'))
-  assert.throws(() => cli('check', 'look.film', '--json'), (err: { stdout: Buffer }) => {
-    const diagnostic = JSON.parse(err.stdout.toString())
-    return diagnostic.ok === false && diagnostic.message.endsWith('/missing_asset_albedo.jpg')
-  })
+  assert.throws(
+    () => cli('check', 'look.film', '--json'),
+    (err: { stdout: Buffer }) => {
+      const diagnostic = JSON.parse(err.stdout.toString())
+      return diagnostic.ok === false && diagnostic.message.endsWith('/missing_asset_albedo.jpg')
+    },
+  )
   writeFileSync(join(dir, 'look.film'), look)
   cli('render', 'look.film', '-o', 'look.mp4')
   const frames = execFileSync(
@@ -205,6 +208,39 @@ shot lit bench 1f {
       .reduce((sum, y) => sum + y, 0) / 120
   assert(central(1) > central(0) + 30, 'HDR-lit subject and exposure change must be visible')
   console.log('PBR, HDR, snow, low fog and per-shot exposure verified')
+  // Exercise every catalog entry through the actual GLTFLoader and shader path.
+  // A solid black background lets us detect missing geometry after encoding.
+  const catalog = JSON.parse(cli('assets', '--json').toString())
+  const stages: string[] = [],
+    takes: string[] = []
+  for (const {
+    id,
+    meters: [w, h, z],
+  } of catalog.models) {
+    const distance = Math.max(w + z, h * 2.3)
+    stages.push(`scene ${id} {
+  sky #000000
+  environment studio intensity 0.56 rotate 40
+  ambient 1
+  prop sample ${id}
+}`)
+    takes.push(`shot view_${id} ${id} 1f {
+  camera (${distance * 0.44},${h * 0.5 + distance * 0.23},${distance}) aim (0,${h * 0.5},0) lens 36
+}`)
+  }
+  writeFileSync(join(dir, 'props.film'), ['film "Catalog" 320x180 24fps', ...stages, ...takes].join('\n'))
+  cli('render', 'props.film', '-o', 'props.mp4')
+  const samples = execFileSync(
+    'ffmpeg',
+    ['-v', 'error', '-i', 'props.mp4', '-pix_fmt', 'gray', '-f', 'rawvideo', 'pipe:1'],
+    { cwd: dir, maxBuffer: size * takes.length + 4096 },
+  )
+  assert.equal(samples.length, size * takes.length)
+  for (const [i, entry] of catalog.models.entries()) {
+    const frame = samples.subarray(i * size, (i + 1) * size)
+    assert(frame.filter((y) => y > 15).length > 80, entry.id + ' did not render')
+  }
+  console.log('All ' + takes.length + ' bundled props visible in the decoded MP4')
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

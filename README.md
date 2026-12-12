@@ -6,11 +6,25 @@ Write multi-shot 3D films as editable `.film` scripts. Place actors once, animat
 
 ![VideoDSL Studio with a three-shot flyby](docs/video-dsl-studio.png)
 
-## Poly Haven materials and HDR lighting · v0.5
+## Street scene and 3D asset library · v0.6
 
-After [setup](#quick-start), use `npm run materials` to open the [eight-material demo](http://127.0.0.1:4178/#frame=216). Click **材质库** to replace a material in the script. The library includes 1K albedo, OpenGL normal and packed ORM textures and a coastal HDR environment from [Poly Haven](https://polyhaven.com/license) under CC0. [Source files and checksums](video/assets/sources.json) are available for offline verification.
+Run `npm run street` after [setup](#quick-start). Open the [street scene](http://127.0.0.1:4179/#frame=181) and click **资产库** to place a model or swap one in the script. Try `npm run props` for the [eight-model turntable](http://127.0.0.1:4180/). The [Chinese guide](docs/props.zh-CN.md) covers dimensions, sources and placement.
 
-![Eight materials under the same studio lights](docs/materials.jpg)
+![Four cameras around the workshop](docs/street.jpg)
+
+The [director example](examples/street.director) combines models from the catalog with two 2K surfaces and dawn lighting. Run `node video/cli.ts assets --json` for IDs, sizes, triangle counts and ready-to-use commands. Both .film and .director support prop. Seeded scattering is a director command.
+
+```text
+prop shop workshop at (0,0,-2)
+prop car covered_car at (-2,0,4) rotate (0,48,0)
+scatter verge prop grass_bermuda_01 10 in (4.9,0,1.5) (6,0,2.6) size 1 2 seed 31
+```
+
+## PBR materials and HDR lighting · v0.5
+
+After [setup](#quick-start), use `npm run materials` to open the [ten-material demo](http://127.0.0.1:4178/#frame=216). Click **资产库 → PBR 材质** to replace a material in the script. The library includes 1K and 2K albedo, OpenGL normal and packed ORM textures and two HDR environments from [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://docs.ambientcg.com/license/) under CC0. [Source files and checksums](video/assets/sources.json) are available for offline verification.
+
+![Ten materials under the same studio lights](docs/materials.jpg)
 
 Run `node video/cli.ts materials --json` for the machine-readable list. Try [the gallery](examples/library.director), [procedural materials](examples/materials.director), [snow](examples/snow.director) or [The Answer in sea mist](examples/tide.film). The [中文指南](docs/materials.zh-CN.md) covers custom maps, lighting, shadows and shot-level grading.
 

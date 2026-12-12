@@ -6,11 +6,11 @@
 
 ## 在导演台试材质
 
-按[安装说明](video-dsl.zh-CN.md)准备环境后，在仓库根目录运行 `npm run materials`，打开[材质球预览](http://127.0.0.1:4178/#frame=216)。点时间线切换样本，点左上方「材质库」。选材质和贴图平铺倍率，检查生成的整行指令，再点「替换整行并预览」。此前的 rough、coat 等选项会被替换，行尾注释保留。可用撤销键恢复源码，再按 Apply。下载修改过的脚本即可保存。
+按[安装说明](video-dsl.zh-CN.md)准备环境后，在仓库根目录运行 `npm run materials`，打开[材质球预览](http://127.0.0.1:4178/#frame=216)。点时间线切换样本，点左上方「资产库」中的「PBR 材质」。选材质和贴图平铺倍率，检查生成的整行指令，再点「替换整行并预览」。此前的 rough、coat 等选项会被替换，行尾注释保留。可用撤销键恢复源码，再按 Apply。下载修改过的脚本即可保存。
 
 按钮支持 `.film` 和 `.director`。先把光标放到指定 mat 行，就可以替换该行。没有指定时，优先选当前镜头跟随的物体。对话稿请先下载展开后的导演稿。编辑后如需带声音导出，请重新开启「音轨」。
 
-![同一棚灯下的八种材质](materials.jpg)
+![同一棚灯下的十种材质](materials.jpg)
 
 ## 让 AI 选材质
 
@@ -37,10 +37,12 @@ take detail pier 4s {
 
 ## 贴图和材料参数
 
-内置 8 套 1K 材质与一张 1K [Coastal Rocks](https://polyhaven.com/a/coastal_rocks) HDR，共约 19 MiB。资源来自 [Poly Haven，采用 CC0 授权](https://polyhaven.com/license)。[清单](../video/assets/sources.json)记录每个原始下载链接和 SHA-256。安装项目依赖后，材质库、预览和导出都可以离线运行。
+内置 8 套 1K 材质、2 套 2K 材质和 [Coastal Rocks](https://polyhaven.com/a/coastal_rocks)、[Kiara 1 Dawn](https://polyhaven.com/a/kiara_1_dawn) 两张 1K HDR。材质和环境来自 [Poly Haven](https://polyhaven.com/license) 与 [ambientCG](https://docs.ambientcg.com/license/)，采用 CC0 授权。另见[模型资产库](props.zh-CN.md)。[清单](../video/assets/sources.json)记录每个原始下载链接和 SHA-256。安装项目依赖后，材质库、预览和导出都可以离线运行。
 
 | 材质及来源 | 用途 |
 | --- | --- |
+| [red_brick](https://polyhaven.com/a/red_brick) | 2K 红砖墙 |
+| [paving_stones](https://ambientcg.com/view?id=PavingStones092) | 2K 石砖路面 |
 | [mossy_rock](https://polyhaven.com/a/mossy_rock) | 礁石、潮湿山壁 |
 | [metal_plate_02](https://polyhaven.com/a/metal_plate_02) | 船壳、旧钢门 |
 | [worn_planks](https://polyhaven.com/a/worn_planks) | 栈桥、木地板 |

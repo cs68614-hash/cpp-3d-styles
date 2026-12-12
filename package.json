@@ -13,6 +13,7 @@
     "check": "tsc --noEmit",
     "test:render": "node video/smoke.ts",
     "director": "node video/cli.ts studio examples/paper-moon.director --port 4174",
+    "props": "node video/cli.ts studio examples/props.director --port 4180",
     "street": "node video/cli.ts studio examples/street.director --port 4179",
     "look": "node video/cli.ts studio examples/tide.film --port 4177",
     "materials": "node video/cli.ts studio examples/library.director --port 4178",
