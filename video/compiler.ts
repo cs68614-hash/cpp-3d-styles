@@ -19,7 +19,43 @@ export type Actor = Transform & {
   count: number
   step: Vec
 }
-export type Material = { id: string; color: string; rough: number; metal: number; glow: number }
+export const finishes = {
+  brushed: { metal: 1, rough: 0.31, coat: 0 },
+  enamel: { metal: 0.12, rough: 0.32, coat: 0.85 },
+  stone: { metal: 0, rough: 0.84, coat: 0 },
+  oak: { metal: 0, rough: 0.59, coat: 0.16 },
+  rubber: { metal: 0, rough: 0.8, coat: 0 },
+  wet: { metal: 0, rough: 0.58, coat: 0.78 },
+}
+export type Material = {
+  id: string
+  color: string
+  rough: number
+  metal: number
+  glow: number
+  finish?: keyof typeof finishes
+  coat?: number
+  coatRough?: number
+  tile?: number
+  albedo?: string
+  normal?: string
+  orm?: string
+}
+export type Lighting = { source: string; intensity: number; rotate: number; visible: boolean }
+export type Post = {
+  occlusion?: number
+  exposure?: number
+  bloom?: number
+  vignette?: number
+  grain?: number
+}
+export function assetNames(w: World) {
+  const names = new Set<string>()
+  if (w.environment?.source.endsWith('.hdr')) names.add(w.environment.source)
+  for (const m of w.materials) for (const file of [m.albedo, m.normal, m.orm]) if (file) names.add(file)
+  for (const a of w.actors) if (a.file) names.add(a.file)
+  return names
+}
 export type Key = { frame: number; value: Vec; ease: string }
 export type Tracks = Record<string, Key[]>
 export type Beam = {
@@ -31,6 +67,11 @@ export type Beam = {
   flashes: [number, number][]
 }
 export type World = {
+  shadow?: { sun: string; span: number }
+  environment?: Lighting
+  post?: Post
+  snow?: { amount: number; wind: number }
+  mist?: { color: string; density: number; height: number; drift: number }
   ocean?: { color: string; swell: number; speed: number }
   clouds?: { cover: number; drift: number }
   rain?: { amount: number; wind: number }
@@ -55,6 +96,7 @@ export type Shot = {
   lines?: { actor: string; text: string; start: number; end: number }[]
   focus?: Focus
   grade?: 'warm' | 'cool' | 'noir'
+  post?: Post
   shutter?: { angle: number; samples: number }
   camera: { position: Vec; aim: Vec; lens: number; follow?: string; ride?: boolean }
   tracks: Tracks
@@ -211,8 +253,69 @@ export function compile(source: string): Film {
     if (list.length && list.at(-1)!.frame >= frame) fail('Keys for ' + path + ' must increase in time')
     list.push({ frame, value, ease })
   }
+  function post() {
+    const look: Post = {}
+    if (!items.length) fail('Add exposure, bloom, vignette, occlusion or grain')
+    while (items.length) {
+      const option = read('post option')
+      if (
+        option !== 'occlusion' &&
+        option !== 'exposure' &&
+        option !== 'bloom' &&
+        option !== 'vignette' &&
+        option !== 'grain'
+      )
+        fail('Unknown post option ' + option)
+      if (Object.hasOwn(look, option)) fail('Duplicate ' + option)
+      look[option] = option === 'exposure' ? num(-6, 6) : num(0, option === 'bloom' ? 3 : 1)
+    }
+    return look
+  }
   function sceneLine(w: World, cmd: string) {
     if (cmd === 'key') return key(w)
+    if (cmd === 'shadow') {
+      once(cmd)
+      const sun = id()
+      if (actor(w, sun).kind !== 'sun') fail('Use shadow with an existing sun')
+      expect('span')
+      w.shadow = { sun, span: num(0.1, 2000) }
+      return
+    }
+    if (cmd === 'environment') {
+      once(cmd)
+      let source: string
+      if (items[0]?.startsWith('"')) {
+        source = literal()
+        if (!/^[a-zA-Z_0-9-]+[.]hdr$/.test(source)) fail('Use a local file like "coast.hdr" from assets/')
+      } else {
+        source = read('light preset')
+        if (!['studio', 'overcast', 'sunset'].includes(source))
+          fail('Choose studio, overcast, sunset or "file.hdr"')
+      }
+      expect('intensity')
+      const intensity = num(0, 10)
+      expect('rotate')
+      const rotate = num(-360, 360)
+      const visible = items[0] === 'visible'
+      if (visible) items.shift()
+      w.environment = { source, intensity, rotate, visible }
+      return
+    }
+    if (cmd === 'post') {
+      once(cmd)
+      w.post = post()
+      return
+    }
+    if (cmd === 'mist') {
+      once(cmd)
+      const tint = color(),
+        density = num(0, 1)
+      expect('height')
+      const height = num(0.1, 1000)
+      expect('drift')
+      w.mist = { color: tint, density, height, drift: num(-20, 20) }
+      return
+    }
     if (cmd === 'ocean') {
       once(cmd)
       const tint = color()
@@ -229,11 +332,11 @@ export function compile(source: string): Film {
       w.clouds = { cover, drift: num(-10, 10) }
       return
     }
-    if (cmd === 'rain') {
+    if (cmd === 'rain' || cmd === 'snow') {
       once(cmd)
       const amount = num(0, 1)
       expect('wind')
-      w.rain = { amount, wind: num(-15, 15) }
+      w[cmd] = { amount, wind: num(-15, 15) }
       return
     }
     if (cmd === 'float') {
@@ -314,8 +417,37 @@ export function compile(source: string): Film {
         if (seen.has(p)) fail('Duplicate ' + p)
         seen.add(p)
         if (p === 'metal' || p === 'rough' || p === 'glow') m[p] = num(0, p === 'glow' ? 10 : 1)
-        else fail('Expected rough, metal or glow')
+        else if (p === 'finish') {
+          const name = read('finish')
+          if (!Object.hasOwn(finishes, name)) fail('Choose ' + Object.keys(finishes).join(', '))
+          m.finish = name as keyof typeof finishes
+        } else if (p === 'coat' || p === 'coatRough') m[p] = num(0, 1)
+        else if (p === 'tile') m.tile = num(0.01, 100)
+        else if (p === 'pbr') {
+          if (m.albedo || m.normal || m.orm) fail('Use pbr or individual texture filenames')
+          const name = id()
+          m.albedo = name + '_albedo.jpg'
+          m.normal = name + '_normal.jpg'
+          m.orm = name + '_orm.jpg'
+        } else if (p === 'albedo' || p === 'normal' || p === 'orm') {
+          if (seen.has('pbr')) fail('Use pbr or individual texture filenames')
+          const file = literal()
+          if (!/^[a-zA-Z_0-9-]+[.](?:png|jpg|jpeg|webp)$/.test(file))
+            fail('Use a local PNG, JPEG or WebP filename from assets/')
+          m[p] = file
+        } else fail('Unknown material option ' + p)
       }
+      if (m.finish) {
+        const preset = finishes[m.finish]
+        for (const k of ['rough', 'metal', 'coat'] as const) if (!seen.has(k)) m[k] = preset[k]
+      }
+      if (m.orm) {
+        if (!seen.has('metal')) m.metal = 1
+        if (!seen.has('rough')) m.rough = 1
+      }
+      if (m.tile !== undefined && !m.finish && !m.albedo && !m.normal && !m.orm)
+        fail('Use tile with a finish or texture')
+      if (m.coatRough !== undefined && !m.coat) fail('coatRough requires a non-zero coat')
       w.materials.push(m)
       return
     }
@@ -335,8 +467,12 @@ export function compile(source: string): Film {
       if (!shapes.includes(a.kind)) fail('Shapes: ' + shapes.join(', '))
       a.material = id()
       if (a.kind === 'facet') a.points = [vec(), vec(), vec()]
-      if (!w.materials.some((m) => m.id === a.material))
-        fail('Declare mat ' + a.material + ' before using it')
+      const mat = w.materials.find((m) => m.id === a.material)
+      if (mat && ['facet', 'glow', 'shade'].includes(a.kind) && (mat.albedo || mat.normal || mat.orm))
+        fail('This mesh has no texture UVs. Use a procedural finish on solid geometry')
+      if (mat && ['shade', 'glow'].includes(a.kind) && (mat.finish || mat.coat))
+        fail('Sprite materials cannot use a physical finish')
+      if (!mat) fail('Declare mat ' + a.material + ' before using it')
     } else if (cmd === 'model') {
       a.file = literal()
       if (!/^[a-zA-Z0-9_-]+[.]glb$/.test(a.file))
@@ -404,6 +540,10 @@ export function compile(source: string): Film {
       return
     }
     once(cmd)
+    if (cmd === 'post') {
+      s.post = post()
+      return
+    }
     if (cmd === 'focus') {
       const world = film.scenes.find((w) => w.id === s.scene)!
       const from = actor(world, id()).id

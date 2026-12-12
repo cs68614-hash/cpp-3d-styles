@@ -306,7 +306,9 @@ export function project(source: string): Project {
           }
         }
       } else if (['move', 'turn', 'resize'].includes(cmd)) action(take, src, parts, fps)
-      else if (['beat', 'title', 'speech', 'fade', 'plate', 'focus', 'grade', 'shutter'].includes(cmd))
+      else if (
+        ['beat', 'title', 'speech', 'fade', 'plate', 'focus', 'grade', 'shutter', 'post'].includes(cmd)
+      )
         take.body.push(src)
       else fail(line, 'Unknown take command ' + cmd)
     } else if (cmd === 'scene' && world === '{' && parts.length === 3) {

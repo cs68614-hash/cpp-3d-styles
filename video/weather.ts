@@ -207,8 +207,8 @@ export function weather(world: World, scene: T.Scene, objects: Map<string, T.Obj
     sky: { value: new T.Color(world.sky) },
     haze: { value: new T.Color(world.horizon ?? world.sky) },
   }
-  const parts: (T.Mesh | T.LineSegments)[] = []
-  function add<TObj extends T.Mesh | T.LineSegments>(m: TObj) {
+  const parts: (T.Mesh | T.LineSegments | T.Points)[] = []
+  function add<TObj extends T.Mesh | T.LineSegments | T.Points>(m: TObj) {
     m.frustumCulled = false
     parts.push(m)
     scene.add(m)
@@ -308,7 +308,45 @@ export function weather(world: World, scene: T.Scene, objects: Map<string, T.Obj
       ),
     )
   }
+  let snow: T.Points | undefined
+  if (world.snow?.amount) {
+    const g = new T.BufferGeometry()
+    const xyz = Float32Array.from(
+      { length: 3 * Math.round(world.snow.amount * 22000) },
+      () => random() * 34,
+    )
+    g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
+    snow = add(
+      new T.Points(
+        g,
+        new T.ShaderMaterial({
+          uniforms: { clock: uniforms.clock, wind: { value: world.snow.wind }, pixelHeight: { value: 1 } },
+          transparent: true,
+          depthWrite: false,
+          vertexShader: `uniform float clock,wind,pixelHeight;
+       varying float opacity;
+       void main(){
+         float seed=fract(position.x*11.82+position.z*6.62);
+         float a=seed*6.283+clock*(.45+seed*.75);
+         vec3 p=position+clock*vec3(wind,-.7-1.3*seed,.08)+vec3(sin(a),.09*sin(3.*a),cos(a))*.48;
+         p=mod(p-cameraPosition,34.)-17.;
+         vec4 v=viewMatrix*vec4(p+cameraPosition,1.);
+         gl_Position=projectionMatrix*v;
+         gl_PointSize=clamp(pixelHeight*projectionMatrix[1].y*(.005+seed*.018)/max(.1,-v.z),1.,21.);
+         opacity=(.38+.47*seed)*smoothstep(.35,1.8,-v.z)*(1.-smoothstep(9.,16.,length(p)));
+       }`,
+          fragmentShader: `varying float opacity;
+       void main(){
+         float a=1.-smoothstep(.07,.49,length(gl_PointCoord-.5));
+         gl_FragColor=vec4(.84,.90,1.,opacity*a);
+         #include <colorspace_fragment>
+       }`,
+        }),
+      ),
+    )
+  }
   function prepare(gl: T.WebGLRenderer, c: T.PerspectiveCamera, frame: number, fps: number) {
+    if (snow) (snow.material as T.ShaderMaterial).uniforms.pixelHeight.value = gl.domElement.height
     uniforms.clock.value = lights.weatherTime.value = frame / fps
     lights.count.value = world.beams?.length ?? 0
     for (const [i, b] of (world.beams ?? []).entries()) {
@@ -344,6 +382,7 @@ export function weather(world: World, scene: T.Scene, objects: Map<string, T.Obj
     reflected.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
     sea.visible = false
     if (rain) rain.visible = false
+    if (snow) snow.visible = false
     gl.setRenderTarget(target)
     try {
       gl.render(scene, cam)
@@ -351,6 +390,7 @@ export function weather(world: World, scene: T.Scene, objects: Map<string, T.Obj
       gl.setRenderTarget(null)
       sea.visible = true
       if (rain) rain.visible = true
+      if (snow) snow.visible = true
     }
   }
   return {

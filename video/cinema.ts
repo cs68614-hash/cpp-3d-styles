@@ -1,6 +1,7 @@
+import { compose, optics } from './finish.ts'
 import { lightUniforms, shafts } from './weather.ts'
 import * as T from 'three'
-import type { Actor, Focus, Shot } from './compiler.ts'
+import type { Actor, Focus, Shot, World, Post } from './compiler.ts'
 
 // Evaluate in scene time rather than stepping a mixer. Seeking, cuts and temporal
 // supersampling must produce the same pose even when frames arrive out of order.
@@ -66,8 +67,14 @@ export class Lens {
   target: T.WebGLRenderTarget
   quad: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>
   camera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
-  constructor(w: number, h: number) {
-    this.target = new T.WebGLRenderTarget(w, h, { depthTexture: new T.DepthTexture(w, h), samples: 4 })
+  hdr: boolean
+  constructor(w: number, h: number, hdr = false) {
+    this.hdr = hdr
+    this.target = new T.WebGLRenderTarget(w, h, {
+      type: hdr ? T.HalfFloatType : T.UnsignedByteType,
+      depthTexture: new T.DepthTexture(w, h),
+      samples: 4,
+    })
     this.target.texture.generateMipmaps = true
     this.target.texture.minFilter = T.LinearMipmapLinearFilter
     this.quad = new T.Mesh(
@@ -75,6 +82,15 @@ export class Lens {
       new T.ShaderMaterial({
         uniforms: {
           ...lightUniforms(),
+          finish: { value: new T.Vector4() },
+          filmCurve: { value: false },
+          grainFrame: { value: 0 },
+          occlusion: { value: 0 },
+          fogLayer: { value: new T.Vector4() },
+          fogMotion: { value: new T.Vector2() },
+          fillSky: { value: false },
+          topSky: { value: new T.Color() },
+          lowSky: { value: new T.Color() },
           unproject: { value: new T.Matrix4() },
           eyeToWorld: { value: new T.Matrix4() },
           colorTex: { value: this.target.texture },
@@ -95,6 +111,7 @@ export class Lens {
         uniform vec2 pixel,nearFar;
         uniform float focus,strength,grade;
         ${shafts}
+        ${optics}
         float coc(vec2 p) {
           float d=texture2D(depthTex,p).x;
           float reciprocal=mix(1./nearFar.x,1./nearFar.y,d);
@@ -118,6 +135,9 @@ export class Lens {
             }
             c/=mass;
           }
+          if(filmCurve||fogLayer.a>0.){
+            ${compose}
+          }
           if(count>0){
              float z=1./mix(1./nearFar.x,1./nearFar.y,texture2D(depthTex,vUv).x);
              vec3 scatter=mist(vUv,z);
@@ -134,8 +154,16 @@ export class Lens {
             c.rgb=rgb*(1.-.67*dot(uv,uv))*c.a;
           }
           c.rgb/=max(.001,c.a);
+          if(filmCurve){
+             vec2 v=vUv*2.-1.;
+             c.rgb=filmic(c.rgb*exp2(finish.x))*(1.-finish.z*smoothstep(.15,2.,dot(v,v)));
+          }
           gl_FragColor=c;
           #include <colorspace_fragment>
+          if(finish.w>0.){
+            float n=hashMist(gl_FragCoord.xy+mod(grainFrame,1024.)*vec2(2.13,19.11))-.5;
+            gl_FragColor.rgb+=n*finish.w*.14;
+          }
           gl_FragColor.rgb*=c.a;
         }`,
       }),
@@ -148,7 +176,10 @@ export class Lens {
     shot: Shot,
     local: number,
     objects: Map<string, T.Object3D>,
-    lights?: ReturnType<typeof lightUniforms>,
+    lights: ReturnType<typeof lightUniforms> | undefined,
+    world: World,
+    post: Post | undefined,
+    frame: number,
   ) {
     gl.setRenderTarget(this.target)
     try {
@@ -158,10 +189,24 @@ export class Lens {
     }
     const u = this.quad.material.uniforms
     u.count.value = lights?.count.value ?? 0
+    u.unproject.value.copy(camera.projectionMatrixInverse)
+    u.eyeToWorld.value.copy(camera.matrixWorld)
+    u.fillSky.value = !shot.plate
+    u.topSky.value.set(world.sky)
+    u.lowSky.value.set(world.horizon ?? world.sky)
+    u.filmCurve.value = !!post
+    u.finish.value.set(post?.exposure ?? 0, post?.bloom ?? 0, post?.vignette ?? 0, post?.grain ?? 0)
+    u.occlusion.value = post?.occlusion ?? 0
+    u.grainFrame.value = frame
+    u.fogLayer.value.set(0, 0, 0, 0)
+    if (world.mist) {
+      const { color, density, height, drift } = world.mist
+      const c = new T.Color(color)
+      u.fogLayer.value.set(c.r, c.g, c.b, density)
+      u.fogMotion.value.set(height, drift)
+    }
     if (lights) {
       u.weatherTime.value = lights.weatherTime.value
-      u.unproject.value.copy(camera.projectionMatrixInverse)
-      u.eyeToWorld.value.copy(camera.matrixWorld)
       for (const name of ['axes', 'lamps', 'tints'] as const) u[name].value = lights[name].value
     }
     u.nearFar.value.set(camera.near, camera.far)

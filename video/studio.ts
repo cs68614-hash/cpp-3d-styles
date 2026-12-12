@@ -1,3 +1,4 @@
+import { materials, materialLines, swapMaterial } from './library.ts'
 import { framingCheck } from './framing.ts'
 import { project } from './director.ts'
 import { board } from './board.ts'
@@ -287,6 +288,7 @@ function highlight() {
       .find((s) => s && !s.startsWith('//')) ?? ''
   const story = /^story\b/.test(kind)
   $('plan').hidden = !story
+  $('library').hidden = story
   const director = story || /^director\b/.test(kind)
   $('lower').hidden = !director
   $('save').textContent = story ? '↓ .story' : director ? '↓ .director' : '↓ .film'
@@ -296,7 +298,7 @@ function highlight() {
   for (const line of lines) {
     const row = document.createElement('div')
     const re =
-      /"(?:\\.|[^"\\])*"|\/\/.*|#[\da-fA-F]{6}|\b(?:story|cut|ocean|swell|clouds|rain|float|beam|flash|focus|shutter|grade|act|say|look|play|speech|director|cast|take|mood|frame|orbit|push|pull|move|resize|turn|flap|beat|horizon|film|scene|group|mesh|model|key|scatter|shot|mat|sun|ambient|point|sky|camera|title|plate|stars|fade|fog)\b|-?\d+(?:\.\d+)?(?:s|fps|f)?/g
+      /"(?:\\.|[^"\\])*"|\/\/.*|#[\da-fA-F]{6}|\b(?:story|cut|shadow|pbr|visible|occlusion|environment|intensity|finish|coat|coatRough|tile|albedo|normal|orm|post|exposure|bloom|vignette|grain|snow|mist|ocean|swell|clouds|rain|float|beam|flash|focus|shutter|grade|act|say|look|play|speech|director|cast|take|mood|frame|orbit|push|pull|move|resize|turn|flap|beat|horizon|film|scene|group|mesh|model|key|scatter|shot|mat|sun|ambient|point|sky|camera|title|plate|stars|fade|fog)\b|-?\d+(?:\.\d+)?(?:s|fps|f)?/g
     let index = 0
     for (const m of line.matchAll(re)) {
       row.append(line.slice(index, m.index))
@@ -318,6 +320,112 @@ function highlight() {
   $('code').replaceChildren(block)
   sync()
 }
+function showMaterials() {
+  pause()
+  const dialog = $<HTMLDialogElement>('palette')
+  const lines = materialLines(editor.value)
+  const select = $<HTMLSelectElement>('materialTarget')
+  const tint = $<HTMLInputElement>('tint')
+  const tile = $<HTMLInputElement>('tile')
+  const use = $<HTMLButtonElement>('useMat')
+  const copy = $<HTMLButtonElement>('copyMat')
+  const current = editor.value.slice(0, editor.selectionStart).split('\n').length - 1
+  select.replaceChildren(...lines.map((l) => new Option(l.scene + ' / ' + l.id)))
+  if (!lines.length) select.add(new Option('无 mat 声明，可复制下方指令'))
+  const { shot } = locate(film, frame)
+  const subject = film.scenes
+    .find((s) => s.id === shot.scene)
+    ?.actors.find((a) => a.id === shot.camera.follow)
+  const target =
+    lines.find((l) => l.index === current) ??
+    lines.find((l) => l.scene === shot.scene && l.id === subject?.material) ??
+    lines.find((l) => l.scene === shot.scene && l.text.includes(' pbr ')) ??
+    lines.find((l) => l.scene === shot.scene)
+  select.selectedIndex = target ? lines.indexOf(target) : 0
+  let selected = materials[0].id
+  const refresh = () => {
+    const line = lines[select.selectedIndex]
+    for (const item of $('samples').children)
+      item.setAttribute('aria-pressed', String(item.id === 'swatch-' + selected))
+    copy.textContent = '复制指令'
+    try {
+      $('replacement').textContent = swapMaterial(
+        line ?? { text: '', id: 'surface', color: '#ffffff', indent: '', scene: '', index: 0 },
+        selected,
+        tint.checked,
+        tile.valueAsNumber,
+      )
+      use.disabled = !line
+      copy.disabled = false
+    } catch (e) {
+      $('replacement').textContent = (e as Error).message
+      use.disabled = copy.disabled = true
+    }
+  }
+  function choose() {
+    const source = lines[select.selectedIndex]?.text.split('//')[0] ?? ''
+    const active = source.match(/\bpbr\s+([\w-]+)/)?.[1]
+    if (active && materials.some((m) => m.id === active)) selected = active
+    tile.value = source.match(/\btile\s+([\d.]+)/)?.[1] ?? '1'
+    tint.checked = !!active && lines[select.selectedIndex]?.color !== '#ffffff'
+    refresh()
+  }
+  $('samples').replaceChildren(
+    ...materials.map((m) => {
+      const button = document.createElement('button'),
+        label = document.createElement('strong'),
+        name = document.createElement('small')
+      const img = new Image()
+      img.alt = ''
+      img.src = '/assets/' + m.id + '_albedo.jpg'
+      button.id = 'swatch-' + m.id
+      button.title = m.source
+      label.textContent = m.name
+      name.textContent = m.id
+      button.append(img, label, name)
+      button.onclick = () => {
+        selected = m.id
+        refresh()
+      }
+      return button
+    }),
+  )
+  $('dismiss').onclick = () => dialog.close()
+  select.onchange = choose
+  tile.oninput = tint.onchange = refresh
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('replacement').textContent!)
+      copy.textContent = '已复制'
+    } catch {
+      copy.textContent = '请选中上方指令复制'
+    }
+  }
+  use.onclick = () => {
+    const line = lines[select.selectedIndex]
+    const source = editor.value.split('\n')
+    source[line.index] = $('replacement').textContent!
+    try {
+      project(source.join('\n'))
+    } catch (e) {
+      $('replacement').textContent = (e as Error).message
+      use.disabled = true
+      copy.disabled = true
+      return
+    }
+    dialog.close()
+    const start = source.slice(0, line.index).reduce((a, s) => a + s.length + 1, 0)
+    editor.focus()
+    editor.setSelectionRange(start, start + line.text.length)
+    if (!document.execCommand('insertText', false, source[line.index])) {
+      editor.setRangeText(source[line.index], start, start + line.text.length, 'end')
+      editor.dispatchEvent(new Event('input'))
+    }
+    apply()
+  }
+  choose()
+  dialog.showModal()
+}
 async function studio() {
   editor.value = applied = await ready
   const bookmark = /^#frame=(\d+)$/.exec(location.hash)
@@ -335,6 +443,7 @@ async function studio() {
     message('Changed  ·  Apply to preview')
   }
   $('apply').onclick = apply
+  $('library').onclick = showMaterials
   $('play').onclick = toggle
   $('prev').onclick = () => {
     pause()
@@ -465,6 +574,7 @@ async function studio() {
     download(canvas.toDataURL(), 'frame-' + frame + '.png')
   }
   document.onkeydown = (e) => {
+    if ($<HTMLDialogElement>('palette').open) return
     if (document.querySelector('main')!.inert) return
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault()

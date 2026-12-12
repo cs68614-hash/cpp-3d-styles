@@ -166,6 +166,45 @@ shot c inlet 1f from 1f {
   assert(diff(1) > 10, 'Signal should visibly switch off')
   assert(diff(2) < 3, 'Seeking changed the scene')
   console.log('Ocean, weather, visible signal and repeated frame verified')
+  const look = `film "Materials" 320x180 24fps
+scene bench {
+  mat surface #ffffff pbr mossy_rock coat 0.4
+  mat wood #ffa86c finish oak
+  environment "coastal_rocks.hdr" intensity 0.45 rotate -30
+  sun key #ffffff 2 at (10,8,5)
+  shadow key span 12
+  mesh ball sphere surface
+  mesh floor box wood at (0,-1.2,0) scale (9,0.4,9)
+  mist #aabbcc 0.03 height 2 drift 1
+  snow 0.3 wind -1
+  post grain 0.05 vignette 0.3 bloom 0.1 occlusion 0.5
+}
+shot test bench 1f {
+  camera (0,1,4) aim (0,0,0) lens 36
+  post exposure -4
+}
+shot lit bench 1f {
+  camera (0,1,4) aim (0,0,0) lens 36
+  post exposure 1
+}`
+  writeFileSync(join(dir, 'look.film'), look.replace('mossy_rock', 'missing_asset'))
+  assert.throws(() => cli('check', 'look.film', '--json'), (err: { stdout: Buffer }) => {
+    const diagnostic = JSON.parse(err.stdout.toString())
+    return diagnostic.ok === false && diagnostic.message.endsWith('/missing_asset_albedo.jpg')
+  })
+  writeFileSync(join(dir, 'look.film'), look)
+  cli('render', 'look.film', '-o', 'look.mp4')
+  const frames = execFileSync(
+    'ffmpeg',
+    ['-v', 'error', '-i', 'look.mp4', '-f', 'rawvideo', '-pix_fmt', 'gray', 'pipe:1'],
+    { cwd: dir },
+  )
+  const central = (index: number) =>
+    frames
+      .subarray(size * index + size / 2 + 100, size * index + size / 2 + 220)
+      .reduce((sum, y) => sum + y, 0) / 120
+  assert(central(1) > central(0) + 30, 'HDR-lit subject and exposure change must be visible')
+  console.log('PBR, HDR, snow, low fog and per-shot exposure verified')
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

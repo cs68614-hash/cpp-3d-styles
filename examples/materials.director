@@ -1,0 +1,31 @@
+director "光的表面 · Material Studies" 1280x600 24fps
+scene bench {
+  sky #161b20
+  horizon #3a3631
+  ambient 0.04
+  environment studio intensity 0.6 rotate -15
+  post exposure -0.8 bloom 0.075 occlusion 0.85 vignette 0.26 grain 0.05
+  mat steel #c1cee0 finish brushed
+  mat glaze #ae301b finish enamel coatRough 0.09
+  mat wood #c17a39 finish oak tile 0.64
+  mat black #252831 finish rubber
+  mat slate #44454a pbr concrete_wall_004 tile 5
+  mesh deck box slate at (0,-0.22,0) scale (25,0.44,15)
+  mesh sphereA sphere steel at (-2.4,1,0)
+  mesh sphereB sphere glaze at (0,1,0)
+  mesh sphereC sphere wood at (2.4,1,0)
+  mesh plinth cylinder black at (-2.4,0.04,0) scale (0.56,0.08,0.56) repeat 3 step (2.4,0,0)
+  sun key #ffdcac 2.9 at (-40,50,30)
+  shadow key span 14
+}
+take materials bench 4s {
+  beat "同一光场中的拉丝金属、烤漆和橡木"
+  frame full (0,1,0) span 8 lens 60 yaw -10 pitch 10
+  orbit 20
+}
+take detail bench 3s {
+  beat "焦点从钢移到烤漆"
+  frame medium (-0.56,1,0) span 5 lens 55 yaw -44 pitch 5
+  focus sphereA to sphereB during 18% 76% blur 1
+  push 10%
+}

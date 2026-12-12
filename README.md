@@ -6,6 +6,19 @@ Write multi-shot 3D films as editable `.film` scripts. Place actors once, animat
 
 ![VideoDSL Studio with a three-shot flyby](docs/video-dsl-studio.png)
 
+## Poly Haven materials and HDR lighting · v0.5
+
+After [setup](#quick-start), use `npm run materials` to open the [eight-material demo](http://127.0.0.1:4178/#frame=216). Click **材质库** to replace a material in the script. The library includes 1K albedo, OpenGL normal and packed ORM textures and a coastal HDR environment from [Poly Haven](https://polyhaven.com/license) under CC0. [Source files and checksums](video/assets/sources.json) are available for offline verification.
+
+![Eight materials under the same studio lights](docs/materials.jpg)
+
+Run `node video/cli.ts materials --json` for the machine-readable list. Try [the gallery](examples/library.director), [procedural materials](examples/materials.director), [snow](examples/snow.director) or [The Answer in sea mist](examples/tide.film). The [中文指南](docs/materials.zh-CN.md) covers custom maps, lighting, shadows and shot-level grading.
+
+```sh
+node examples/reply-sound.ts out/reply.wav
+npm run look -- --audio out/reply.wav
+```
+
 ## Ocean and volumetric light · v0.4
 
 [The Answer](examples/reply.film) stages a lighthouse and a trawler in a rain squall. Set the sea state, steer spotlights with animated groups, time blue flashes and render live reflections. The example has five shots and a [procedural stereo soundtrack](examples/reply-sound.ts). See the [中文特效指南](docs/coast.zh-CN.md) or try the shorter [Director example](examples/fog.director).

@@ -1,3 +1,4 @@
+import { bundled, materials } from './library.ts'
 import { framingCheck } from './framing.ts'
 import { dub } from './speech.ts'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
@@ -21,12 +22,13 @@ import { parseArgs } from 'node:util'
 import { build } from 'esbuild'
 import { chromium } from 'playwright'
 import { project } from './director.ts'
-import { Diagnostic, type Film } from './compiler.ts'
+import { assetNames, Diagnostic, type Film } from './compiler.ts'
 import { cache, prepare } from './plates.ts'
 
 const dir = import.meta.dirname
 const usage = `VideoDSL v1
   npm run film -- guide
+  npm run film -- materials [--json]
   npm run film -- plan script.story [-o draft.director]
   npm run film -- lower script.director [-o script.film]
   npm run film -- board script.director -o board.png
@@ -37,16 +39,25 @@ const usage = `VideoDSL v1
   npm run film -- render script.film -o movie.mp4 [--audio mix.wav | --voices]
   npm run film -- plate 503 [--cpp]`
 
-function modelFiles(input: string, film: Film) {
+function projectFiles(input: string, film: Film) {
   const files = new Map<string, string>()
   const root = join(dirname(resolve(input)), 'assets')
-  for (const a of film.scenes.flatMap((s) => s.actors)) {
-    if (!a.file) continue
-    const path = join(root, a.file)
-    if (!existsSync(path) || dirname(realpathSync(path)) !== realpathSync(root))
-      throw Error('Missing or external model: ' + path)
-    files.set('/assets/' + a.file, path)
+  const stock = join(dir, 'assets')
+  for (const name of bundled) {
+    const path = join(stock, name)
+    if (existsSync(path) && dirname(realpathSync(path)) === realpathSync(stock))
+      files.set('/assets/' + name, path)
   }
+  for (const scene of film.scenes)
+    for (const name of assetNames(scene)) {
+      if (files.has('/assets/' + name)) continue
+      const path = join(root, name)
+      if (!existsSync(path) || dirname(realpathSync(path)) !== realpathSync(root))
+        throw Error(
+          (name.endsWith('.glb') ? 'Missing or external model: ' : 'Missing or external asset: ') + path,
+        )
+      files.set('/assets/' + name, path)
+    }
   return files
 }
 // The preview endpoint only accepts a same-origin script, never paths, commands or build requests.
@@ -70,9 +81,8 @@ async function downloadMovie(
   const source = Buffer.concat(buffers).toString('utf8')
   const { film } = project(source)
   for (const world of film.scenes)
-    for (const actor of world.actors) {
-      if (actor.file && !files.has('/assets/' + actor.file))
-        throw Error('Restart Studio with the source that declares ' + actor.file)
+    for (const name of assetNames(world)) {
+      if (!files.has('/assets/' + name)) throw Error('Restart Studio with the source that declares ' + name)
     }
   for (const shot of film.shots) {
     if (shot.plate && !existsSync(join(cache, String(shot.plate.style), '143.jpg')))
@@ -202,7 +212,15 @@ async function serve(
     if (path === '/source') return send('text/plain', source)
     const model = files.get(path)
     if (model) {
-      res.setHeader('Content-Type', 'model/gltf-binary')
+      const mime: Record<string, string> = {
+        glb: 'model/gltf-binary',
+        hdr: 'image/vnd.radiance',
+        png: 'image/png',
+        jpg: 'image/jpeg',
+        jpeg: 'image/jpeg',
+        webp: 'image/webp',
+      }
+      res.setHeader('Content-Type', mime[model.split('.').pop()!] ?? 'application/octet-stream')
       createReadStream(model)
         .on('error', () => res.destroy())
         .pipe(res)
@@ -381,6 +399,19 @@ async function main() {
       help: { type: 'boolean' },
     },
   })
+  if (cmd === 'materials') {
+    if (input || Object.keys(values).some((k) => k !== 'json')) throw Error(usage)
+    const info = { provider: 'Poly Haven', license: 'CC0', materials, environment: 'coastal_rocks.hdr' }
+    return console.log(
+      values.json
+        ? JSON.stringify(info)
+        : [
+            'Poly Haven · CC0 · 1K',
+            ...materials.map((m) => m.command + ' · ' + m.name),
+            'environment "coastal_rocks.hdr" intensity 1 rotate 0',
+          ].join('\n'),
+    )
+  }
   if (cmd === 'guide') return console.log(readFileSync(join(dir, '../skills/video-dsl/SKILL.md'), 'utf8'))
   if (values.help || !cmd) return console.log(usage)
   if (
@@ -417,7 +448,7 @@ async function main() {
     } else process.stdout.write(plan)
     return
   }
-  const files = cmd === 'lower' ? new Map<string, string>() : modelFiles(input, film)
+  const files = cmd === 'lower' ? new Map<string, string>() : projectFiles(input, film)
   if (cmd === 'check') {
     const info = {
       ok: true,

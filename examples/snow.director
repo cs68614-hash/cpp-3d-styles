@@ -1,0 +1,31 @@
+director "雪岸" 1152x486 24fps
+scene coast {
+  environment "coastal_rocks.hdr" intensity 0.13 rotate -30 visible
+  ambient 0.08
+  post exposure -0.3 bloom 0.16 occlusion 0.55 vignette 0.23 grain 0.08
+  mist #b2cce6 0.017 height 2 drift 0.82
+  snow 1 wind -0.7
+  ocean #123342 swell 0.37 speed 0.85
+  horizon #6a828e
+  sun east #cadcff 1.8 at (-50,48,11)
+  shadow east span 57
+  mat base #9b9fa8 pbr mossy_rock tile 0.43 coat 0.31
+  mat paint #9b523c pbr plastered_wall_02 tile 0.33
+  mesh island shoal base
+  mesh tower lighthouse paint at (0,3.2,0)
+  group lamp at (0,19,0) rotate (12,-65,0)
+  beam lamp #ffcd82 1.6 range 97 angle 6
+}
+take coast coast 4s {
+  beat "雪中灯塔"
+  frame wide (-6,10,0) span 68 lens 52 yaw -18 pitch 1
+  orbit 12
+  turn lamp (9,-28,0) linear
+}
+take gallery coast 3s {
+  beat "雪片穿过暖光"
+  frame medium (1,18,0) span 18 lens 55 yaw 12 pitch -4
+  push 12%
+  turn lamp (7,79,0) linear
+  fade 0f 12f
+}

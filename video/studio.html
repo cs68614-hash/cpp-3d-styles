@@ -529,7 +529,128 @@
         font-size: 10px;
       }
     }
+    #palette {
+      background: #181a1c;
+      color: #eee;
+      border: 1px solid #44484e;
+      border-radius: 12px;
+      width: min(740px, 94vw);
+      padding: 22px;
+      box-shadow: 0 22px 90px #0009;
+    }
+    #palette::backdrop {
+      background: #080a0cbb;
+      backdrop-filter: blur(5px);
+    }
+    #palette h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+    #palette p {
+      color: #b5babf;
+      margin: 8px 0 18px;
+      font-size: 13px;
+    }
+    #palette .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    #palette select,
+    #palette input[type='number'] {
+      background: #101214;
+      color: #fff;
+      border: 1px solid #424549;
+      padding: 8px;
+      font: 13px var(--mono);
+      border-radius: 5px;
+    }
+    #palette select {
+      max-width: 72vw;
+    }
+    #palette label {
+      font-size: 13px;
+      color: #d6dadd;
+      letter-spacing: 0;
+    }
+    #samples {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+    #samples button {
+      padding: 0;
+      text-align: left;
+      overflow: hidden;
+    }
+    #samples img {
+      display: block;
+      width: 100%;
+      height: 94px;
+      object-fit: cover;
+    }
+    #samples strong,
+    #samples small {
+      display: block;
+      margin: 7px 10px;
+    }
+    #samples small {
+      font: 11px var(--mono);
+      color: var(--muted);
+    }
+    #samples button[aria-pressed='true'] {
+      outline: 2px solid var(--orange);
+    }
+    #palette code {
+      display: block;
+      overflow: auto;
+      white-space: pre;
+      background: #101214;
+      padding: 12px;
+      color: #ffbf9c;
+      margin: 14px 0;
+      font: 13px var(--mono);
+    }
+    #palette button:disabled {
+      opacity: 0.44;
+      cursor: default;
+    }
+    @media (max-width: 650px) {
+      #samples {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      #samples img {
+        height: 64px;
+      }
+      #palette {
+        padding: 14px;
+      }
+    }
   </style>
+  <dialog id="palette" aria-labelledby="paletteTitle">
+    <div class="bar">
+      <h2 id="paletteTitle">材质库</h2>
+      <div class="spacer"></div>
+      <button id="dismiss">关闭</button>
+    </div>
+    <p>Poly Haven · CC0 · 1K　底色 / OpenGL 法线 / AO、粗糙度、金属度</p>
+    <div class="bar">
+      <label for="materialTarget">替换材质</label
+      ><select id="materialTarget"></select>
+      <label for="tile">平铺</label
+      ><input type="number" min=".01" max="100" step=".01" value="1" id="tile" />
+      <label><input type="checkbox" id="tint" /> 保留原色调</label>
+    </div>
+    <div id="samples"></div>
+    <code id="replacement"></code>
+    <div class="bar">
+      <button id="copyMat">复制指令</button>
+      <div class="spacer"></div>
+      <button id="useMat" class="accent">替换整行并预览</button>
+    </div>
+  </dialog>
   <header>
     <div class="brand"><span class="mark"></span>VideoDSL</div>
     <label class="hide">/ STUDIO</label>
@@ -547,6 +668,7 @@
       <div class="tools">
         <label id="sourceLabel" for="editor">SOURCE</label>
         <div class="spacer"></div>
+        <button id="library" title="Poly Haven · PBR">材质库</button>
         <button id="plan" hidden title="Download editable director script">↓ .director</button>
         <button id="apply" class="accent">Apply &nbsp; ⌘ ↵</button>
       </div>

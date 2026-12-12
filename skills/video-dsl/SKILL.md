@@ -62,6 +62,17 @@ take pass dusk 3s {
 - move ID V [during START END] [EASE], turn ID V ... and resize ID V ... target absolute local position, XYZ degrees and positive scale. Default interval is the whole take, easing smooth. Times can be seconds, frames or percentages of take length. Leave gaps to hold a pose. Order actions by time on each channel and avoid overlap. Do not mix these with scene keys for the same channel.
 - flap ID CYCLES animates a crane across this take. Use positive integers with at least two frames per cycle. title, fade and plate use the .film syntax. See examples/paper-moon.director.
 
+## Materials and light
+
+Use these scene lines in .film and .director. Run `node video/cli.ts materials --json` to get the local Poly Haven CC0 catalog and exact command fragments. Use examples/library.director for a turntable and examples/tide.film for a coastal scene.
+
+- mat rock #ffffff pbr mossy_rock tile 2 coat 0.4 coatRough 0.2. White keeps the texture color. Use tile 0.01–100 with a map or finish. Coat and coatRough are 0–1. Only specify coatRough with positive coat. Avoid texture maps on facet, shade and glow. GLB retains its own materials.
+- For supplied local textures use albedo "base.png" normal "n.jpg" orm "arm.webp" instead of pbr. All three are optional. Use sRGB base, OpenGL normals and linear red AO, green roughness and blue metalness. rough and metal default to multipliers of 1 with ORM. Use flat filenames in assets/ beside the script. Never supply URLs. pbr NAME expands to NAME_albedo.jpg, NAME_normal.jpg, NAME_orm.jpg.
+- For procedural patterns use mat wood #bf874c finish oak. Choose oak, wet, stone, brushed, enamel or rubber. Explicit numeric options win.
+- environment studio intensity 0.6 rotate -15. Use studio, sunset, overcast or "coastal_rocks.hdr". Intensity 0–10, rotation −360 to 360 degrees. Append visible for a panorama background. shadow key span 20 enables shadows on a previously declared sun named key, centered on the origin. Span 0.1–2000.
+- post exposure -0.4 bloom 0.2 occlusion 0.6 vignette 0.2 grain 0.04 enables filmic tone mapping. Exposure −6 to 6 stops, bloom 0–3, others 0–1. Use any subset once per scene and override individual fields once per shot or take.
+- mist #8199ac 0.009 height 2.6 drift -1.7 sets ground mist density 0–1, height 0.1–1000 and drift −20 to 20. snow 0.7 wind -1 takes amount 0–1, wind −15 to 15.
+
 ## Weather, water and signalling
 
 Use these scene statements in .director and .film. See examples/fog.director and examples/reply.film. Use one unit per metre and keep the camera above the highest waves.

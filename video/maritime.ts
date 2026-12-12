@@ -1,11 +1,14 @@
+import { physical, type Textures } from './surfaces.ts'
 import * as T from 'three'
-import type { Vec } from './compiler.ts'
+import type { Vec, Material } from './compiler.ts'
 
 // Metres, Y up. Batch the small fittings and rails into two vertex-coloured
 // buffers so a change of angle shows solid construction even at close range.
-export function maritime(kind: string, paint: string) {
+export function maritime(kind: string, material: Material, textures: Textures) {
+  const paint = material.color
   const root = new T.Group()
-  const buckets = [0, 1].map(() => ({ xyz: [] as number[], rgb: [] as number[], norm: [] as number[] }))
+  const mapped = !!(material.albedo || material.normal || material.orm)
+  const buckets = [0, 1, 2].map(() => ({ xyz: [] as number[], rgb: [] as number[], norm: [] as number[] }))
   let seed = 279
   const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
   const dark = '#151f23',
@@ -18,7 +21,14 @@ export function maritime(kind: string, paint: string) {
     g.translate(...p)
     const { position: v, normal: n } = g.attributes
     const c = new T.Color(color)
-    const { xyz, rgb, norm } = buckets[lit ? 1 : 0]
+    const { xyz, rgb, norm } =
+      buckets[
+        lit
+          ? 1
+          : mapped && (kind === 'shoal' || color === paint || (kind === 'lighthouse' && color === white))
+            ? 2
+            : 0
+      ]
     for (let i = 0; i < v.count; i++) {
       xyz.push(v.getX(i), v.getY(i), v.getZ(i))
       norm.push(n.getX(i), n.getY(i), n.getZ(i))
@@ -237,14 +247,29 @@ export function maritime(kind: string, paint: string) {
     g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
     g.setAttribute('normal', new T.Float32BufferAttribute(norm, 3))
     g.setAttribute('color', new T.Float32BufferAttribute(rgb, 3))
-    const m = i
-      ? new T.MeshBasicMaterial({ vertexColors: true, fog: false })
-      : new T.MeshStandardMaterial({
-          vertexColors: true,
-          roughness: kind === 'shoal' ? 0.33 : 0.72,
-          side: T.DoubleSide,
-        })
-    if (!i)
+    if (i === 2) {
+      // Box projection in object space. Pick one plane for the entire triangle.
+      const uv: number[] = []
+      for (let j = 0; j < xyz.length; j += 9) {
+        const [x, y, z] = [Math.abs(norm[j]), Math.abs(norm[j + 1]), Math.abs(norm[j + 2])]
+        const u = x > y && x > z ? 2 : 0,
+          v = y > x && y > z ? 2 : 1
+        for (let k = j; k < j + 9; k += 3) uv.push(xyz[k + u], xyz[k + v])
+      }
+      g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    }
+    const useFinish = i === 2 || (!mapped && (material.finish || material.coat))
+    const m =
+      i === 1
+        ? new T.MeshBasicMaterial({ vertexColors: true, fog: false })
+        : useFinish
+          ? physical(material, { vertexColors: true, side: T.DoubleSide }, textures)
+          : new T.MeshStandardMaterial({
+              vertexColors: true,
+              roughness: kind === 'shoal' ? 0.33 : 0.72,
+              side: T.DoubleSide,
+            })
+    if (!i && !useFinish)
       m.onBeforeCompile = (shader) => {
         shader.vertexShader =
           'varying vec3 localPos;\n' +
@@ -291,6 +316,7 @@ export function maritime(kind: string, paint: string) {
       for (const obj of root.children)
         if (obj instanceof T.Mesh) {
           obj.geometry.dispose()
+          for (const t of [obj.material.map, obj.material.normalMap, obj.material.aoMap]) t?.dispose()
           obj.material.dispose()
         }
     },
