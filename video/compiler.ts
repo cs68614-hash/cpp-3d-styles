@@ -1,5 +1,6 @@
 // VideoDSL v1. The browser and CLI use this exact parser and frame sampler.
 // Only data crosses the compiler boundary. No expression evaluation or file imports.
+import { models } from './library.ts'
 export type Vec = [number, number, number]
 export type Transform = { position: Vec; rotation: Vec; scale: Vec }
 export type ClipCue = { name: string; frame: number; blend: number }
@@ -451,7 +452,8 @@ export function compile(source: string): Film {
       w.materials.push(m)
       return
     }
-    if (!['mesh', 'group', 'sun', 'point', 'model'].includes(cmd)) fail('Unknown scene command ' + cmd)
+    if (!['mesh', 'group', 'sun', 'point', 'model', 'prop'].includes(cmd))
+      fail('Unknown scene command ' + cmd)
     const a: Actor = {
       id: id(),
       kind: cmd,
@@ -473,6 +475,12 @@ export function compile(source: string): Film {
       if (mat && ['shade', 'glow'].includes(a.kind) && (mat.finish || mat.coat))
         fail('Sprite materials cannot use a physical finish')
       if (!mat) fail('Declare mat ' + a.material + ' before using it')
+    } else if (cmd === 'prop') {
+      const key = id()
+      const model =
+        models.find((m) => m.id === key) ?? fail('Unknown prop ' + key + ' · run node video/cli.ts assets')
+      a.kind = 'model'
+      a.file = model.file
     } else if (cmd === 'model') {
       a.file = literal()
       if (!/^[a-zA-Z0-9_-]+[.]glb$/.test(a.file))

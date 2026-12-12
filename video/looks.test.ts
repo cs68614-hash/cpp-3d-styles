@@ -4,7 +4,16 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { assetNames, compile, Diagnostic } from './compiler.ts'
 import { project } from './director.ts'
-import { bundled, materials, materialLines, swapMaterial } from './library.ts'
+import {
+  bundled,
+  materials,
+  models,
+  environments,
+  propTargets,
+  propLine,
+  materialLines,
+  swapMaterial,
+} from './library.ts'
 import { physical, Textures } from './surfaces.ts'
 import { Texture, SRGBColorSpace, NoColorSpace } from 'three'
 
@@ -126,9 +135,9 @@ test('all bundled files match their recorded SHA-256 and work in the examples', 
   const read = (path: string) => readFileSync(new URL(path, import.meta.url))
   const manifest = JSON.parse(read('assets/sources.json').toString())
   const files = new Set<string>()
-  for (const id of [...materials.map((m) => m.id), 'coastal_rocks']) {
+  for (const { id, source } of [...materials, ...models, ...environments]) {
     const { page, files: entries } = manifest.assets[id]
-    assert.equal(page, 'https://polyhaven.com/a/' + id)
+    assert.equal(page, source)
     for (const file of Object.keys(entries)) {
       files.add(file)
       assert.equal(
@@ -142,10 +151,80 @@ test('all bundled files match their recorded SHA-256 and work in the examples', 
   }
   assert.deepEqual(files, new Set(bundled))
   const used = new Set<string>()
-  for (const name of ['library.director', 'snow.director', 'materials.director', 'tide.film']) {
+  for (const name of [
+    'library.director',
+    'props.director',
+    'street.director',
+    'snow.director',
+    'materials.director',
+    'tide.film',
+  ]) {
     const { film, script } = project(read('../examples/' + name).toString())
     assert.deepEqual(compile(script), film)
     film.scenes.forEach((w) => assetNames(w).forEach((name) => used.add(name)))
   }
   assert.deepEqual(used, files)
+})
+
+test('catalog GLBs are embedded, have geometry and match the stated triangle counts', () => {
+  for (const model of models) {
+    const file = readFileSync(new URL('assets/' + model.file, import.meta.url))
+    assert.equal(file.toString('ascii', 0, 4), 'glTF')
+    assert.equal(file.readUInt32LE(4), 2)
+    assert.equal(file.readUInt32LE(8), file.length)
+    const data = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString())
+    assert.equal(data.buffers.length, 1)
+    for (const entry of [...data.buffers, ...data.images]) assert.equal(entry.uri, undefined, model.id)
+    let count = 0
+    for (const mesh of data.meshes)
+      for (const prim of mesh.primitives) count += data.accessors[prim.indices].count / 3
+    assert.equal(count, model.triangles, model.id)
+    assert.equal(scene('prop item ' + model.id).actors[0].file, model.file)
+  }
+  for (const item of [...models, ...materials])
+    assert.ok(readFileSync(new URL('previews/' + item.id + '.jpg', import.meta.url)).length > 100)
+})
+
+test('stock names, custom files and seeded prop placement use distinct, deterministic paths', () => {
+  assert.throws(() => scene('prop x missing'), /Unknown prop/)
+  assert.throws(() => scene('prop x ../missing'), Diagnostic)
+  assert.equal(scene('model hero "mine.glb"').actors[0].file, 'mine.glb')
+  const src = `director "Row" 640x360 24fps
+scene garden {
+ scatter border prop grass_bermuda_01 6 in (0,0,0) (3,0,1) size 0.8 2 seed 7
+}
+take open garden 2s {
+ frame full (1,0,0)
+}`
+  const { film, script } = project(src)
+  assert.equal(project(src).script, script)
+  assert.notEqual(project(src.replace('seed 7', 'seed 8')).script, script)
+  const w = film.scenes[0]
+  assert.deepEqual([...assetNames(w)], ['grass_bermuda_01.glb'])
+  assert.equal(w.actors.length, 7)
+  for (const a of w.actors.slice(1)) {
+    assert.equal(a.parent, 'border')
+    assert(a.position[0] >= 0 && a.position[0] <= 3 && a.position[1] === 0)
+    assert(a.scale[0] >= 0.8 && a.scale[0] <= 2)
+    assert(a.rotation[1] >= 0 && a.rotation[1] <= 360)
+  }
+})
+
+test('prop picker keeps transforms and comments, allocates fresh IDs and validates XYZ', () => {
+  const source = 'scene block {\n  prop coupe retro_car at (1,0,2) rotate (0,30,0) // here\n}\nscene b {\n}'
+  const slots = propTargets(source)
+  assert.deepEqual(
+    slots.map((s) => s.index),
+    [1, 2, 4],
+  )
+  assert.equal(
+    propLine(source, slots[0], 'covered_car', ''),
+    '  prop coupe covered_car at (1,0,2) rotate (0,30,0) // here',
+  )
+  assert.equal(
+    propLine(source, slots[1], 'retro_car', '1, 0,-.5'),
+    '  prop retro_car_2 retro_car at (1,0,-.5)',
+  )
+  for (const p of ['1,2', '0,,1', '0,1e2,0', '1,0,0)\n}'])
+    assert.throws(() => propLine(source, slots[2], 'workshop', p))
 })

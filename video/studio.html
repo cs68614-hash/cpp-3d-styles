@@ -534,7 +534,7 @@
       color: #eee;
       border: 1px solid #44484e;
       border-radius: 12px;
-      width: min(740px, 94vw);
+      width: min(804px, 94vw);
       padding: 22px;
       box-shadow: 0 22px 90px #0009;
     }
@@ -558,13 +558,21 @@
       flex-wrap: wrap;
     }
     #palette select,
-    #palette input[type='number'] {
+    #palette input[type='number'],
+    #propPosition {
       background: #101214;
       color: #fff;
       border: 1px solid #424549;
       padding: 8px;
       font: 13px var(--mono);
       border-radius: 5px;
+    }
+    #palette [hidden] {
+      display: none;
+    }
+    #palette:has(#modelTab[aria-pressed='true']) #samples img {
+      height: auto;
+      aspect-ratio: 4/3;
     }
     #palette select {
       max-width: 72vw;
@@ -585,10 +593,14 @@
       text-align: left;
       overflow: hidden;
     }
+    #modelTab[aria-pressed='true'],
+    #matTab[aria-pressed='true'] {
+      color: var(--orange);
+    }
     #samples img {
       display: block;
       width: 100%;
-      height: 94px;
+      height: 108px;
       object-fit: cover;
     }
     #samples strong,
@@ -600,7 +612,7 @@
       font: 11px var(--mono);
       color: var(--muted);
     }
-    #samples button[aria-pressed='true'] {
+    #palette button[aria-pressed='true'] {
       outline: 2px solid var(--orange);
     }
     #palette code {
@@ -631,17 +643,24 @@
   </style>
   <dialog id="palette" aria-labelledby="paletteTitle">
     <div class="bar">
-      <h2 id="paletteTitle">材质库</h2>
+      <h2 id="paletteTitle">资产库</h2>
+      <button id="modelTab">3D 模型</button><button id="matTab">PBR 材质</button>
       <div class="spacer"></div>
       <button id="dismiss">关闭</button>
     </div>
-    <p>Poly Haven · CC0 · 1K　底色 / OpenGL 法线 / AO、粗糙度、金属度</p>
+    <p id="assetInfo" aria-live="polite"></p>
     <div class="bar">
-      <label for="materialTarget">替换材质</label
+      <label id="targetLabel" for="materialTarget">替换材质</label
       ><select id="materialTarget"></select>
-      <label for="tile">平铺</label
-      ><input type="number" min=".01" max="100" step=".01" value="1" id="tile" />
-      <label><input type="checkbox" id="tint" /> 保留原色调</label>
+      <div id="posOptions" class="bar" hidden>
+        <label for="propPosition">位置 XYZ</label
+        ><input type="text" size="13" id="propPosition" value="0,0,0" />
+      </div>
+      <div id="matOptions" class="bar">
+        <label for="tile">平铺</label
+        ><input type="number" min=".01" max="100" step=".01" value="1" id="tile" />
+        <label><input type="checkbox" id="tint" /> 保留原色调</label>
+      </div>
     </div>
     <div id="samples"></div>
     <code id="replacement"></code>
@@ -668,7 +687,7 @@
       <div class="tools">
         <label id="sourceLabel" for="editor">SOURCE</label>
         <div class="spacer"></div>
-        <button id="library" title="Poly Haven · PBR">材质库</button>
+        <button id="library" title="3D 模型与 PBR 材质库">资产库</button>
         <button id="plan" hidden title="Download editable director script">↓ .director</button>
         <button id="apply" class="accent">Apply &nbsp; ⌘ ↵</button>
       </div>

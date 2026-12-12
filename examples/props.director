@@ -1,0 +1,137 @@
+director "GLB · 道具库" 640x480 24fps
+scene bay0 {
+  sky #3c454c
+  horizon #626f75
+  ambient 0.13
+  environment studio intensity 0.62 rotate -24
+  sun key #ffebd1 2.7 at (-21,34,22)
+  shadow key span 23
+  post exposure -0.56 occlusion 0.7 vignette 0.32 bloom 0.08
+  mat base #6b7376 rough 0.8
+  mesh stage box base at (0,-0.052,0) scale (100,0.1,100)
+  prop item workshop
+}
+scene bay1 {
+  sky #3c454c
+  horizon #626f75
+  ambient 0.13
+  environment studio intensity 0.62 rotate -24
+  sun key #ffebd1 2.7 at (-21,34,22)
+  shadow key span 7
+  post exposure -0.56 occlusion 0.7 vignette 0.32 bloom 0.08
+  mat base #6b7376 rough 0.8
+  mesh stage box base at (0,-0.052,0) scale (100,0.1,100)
+  prop item rollershutter_door
+}
+scene bay2 {
+  sky #3c454c
+  horizon #626f75
+  ambient 0.13
+  environment studio intensity 0.62 rotate -24
+  sun key #ffebd1 2.7 at (-21,34,22)
+  shadow key span 5
+  post exposure -0.56 occlusion 0.7 vignette 0.32 bloom 0.08
+  mat base #6b7376 rough 0.8
+  mesh stage box base at (0,-0.052,0) scale (100,0.1,100)
+  prop item street_lamp_02
+}
+scene bay3 {
+  sky #3c454c
+  horizon #626f75
+  ambient 0.13
+  environment studio intensity 0.62 rotate -24
+  sun key #ffebd1 2.7 at (-21,34,22)
+  shadow key span 9
+  post exposure -0.56 occlusion 0.7 vignette 0.32 bloom 0.08
+  mat base #6b7376 rough 0.8
+  mesh stage box base at (0,-0.052,0) scale (100,0.1,100)
+  prop item retro_car
+}
+scene bay4 {
+  sky #3c454c
+  horizon #626f75
+  ambient 0.13
+  environment studio intensity 0.62 rotate -24
+  sun key #ffebd1 2.7 at (-21,34,22)
+  shadow key span 9
+  post exposure -0.56 occlusion 0.7 vignette 0.32 bloom 0.08
+  mat base #6b7376 rough 0.8
+  mesh stage box base at (0,-0.052,0) scale (100,0.1,100)
+  prop item covered_car
+}
+scene bay5 {
+  sky #3c454c
+  horizon #626f75
+  ambient 0.13
+  environment studio intensity 0.62 rotate -24
+  sun key #ffebd1 2.7 at (-21,34,22)
+  shadow key span 13
+  post exposure -0.56 occlusion 0.7 vignette 0.32 bloom 0.08
+  mat base #6b7376 rough 0.8
+  mesh stage box base at (0,-0.052,0) scale (100,0.1,100)
+  prop item tree_small_02
+}
+scene bay6 {
+  sky #3c454c
+  horizon #626f75
+  ambient 0.13
+  environment studio intensity 0.62 rotate -24
+  sun key #ffebd1 2.7 at (-21,34,22)
+  shadow key span 2
+  post exposure -0.56 occlusion 0.7 vignette 0.32 bloom 0.08
+  mat base #6b7376 rough 0.8
+  mesh stage box base at (0,-0.052,0) scale (100,0.1,100)
+  prop item shrub_01
+}
+scene bay7 {
+  sky #3c454c
+  horizon #626f75
+  ambient 0.13
+  environment studio intensity 0.62 rotate -24
+  sun key #ffebd1 2.7 at (-21,34,22)
+  shadow key span 2
+  post exposure -0.56 occlusion 0.7 vignette 0.32 bloom 0.08
+  mat base #6b7376 rough 0.8
+  mesh stage box base at (0,-0.052,0) scale (100,0.1,100)
+  prop item grass_bermuda_01
+}
+take workshop bay0 2s {
+  beat "砖墙修车铺"
+  frame medium (0,2.631,0) span 15.468 lens 62 yaw 5 pitch 12
+  orbit 26
+}
+take rollershutter_door bay1 2s {
+  beat "卷帘门"
+  frame medium (0,1.104,0) span 4.440 lens 62 yaw 12 pitch 12
+  orbit 26
+}
+take street_lamp_02 bay2 2s {
+  beat "壁挂路灯"
+  frame medium (0,0.771,0) span 3.099 lens 62 yaw 22 pitch 12
+  orbit 26
+}
+take retro_car bay3 2s {
+  beat "复古模型车"
+  frame medium (0,0.599,0) span 5.881 lens 62 yaw 23 pitch 12
+  orbit 26
+}
+take covered_car bay4 2s {
+  beat "罩衣轿车"
+  frame medium (0,0.649,0) span 5.819 lens 62 yaw -57 pitch 12
+  orbit 26
+}
+take tree_small_02 bay5 2s {
+  beat "小乔木"
+  frame medium (0,2.099,0) span 8.443 lens 62 yaw 17 pitch 12
+  orbit 26
+}
+take shrub_01 bay6 2s {
+  beat "低灌木"
+  frame medium (0,0.182,0) span 0.958 lens 62 yaw -1 pitch 12
+  orbit 26
+}
+take grass_bermuda_01 bay7 2s {
+  beat "狗牙根草丛"
+  frame medium (0,0.073,0) span 0.617 lens 62 yaw -1 pitch 21
+  orbit 26
+}

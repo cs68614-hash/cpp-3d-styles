@@ -58,18 +58,18 @@ function scatter(parts: string[], line: number) {
     const at = from.map((x, j) => x + rand() * (to[j] - x)) as Vec
     const r = lo + rand() * (hi - lo)
     lines.push(
-      'mesh ' +
+      (kind === 'prop' ? 'prop ' : 'mesh ') +
         id +
         '_' +
         i +
         ' ' +
-        kind +
-        ' ' +
+        (kind === 'prop' ? '' : kind + ' ') +
         material +
         ' at ' +
         vector(at) +
         ' scale ' +
         vector([r, r, r]) +
+        (kind === 'prop' ? ' rotate ' + vector([0, rand() * 360, 0]) : '') +
         ' parent ' +
         id,
     )

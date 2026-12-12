@@ -1,6 +1,4 @@
 {
-  "provider": "Poly Haven",
-  "license": "https://polyhaven.com/license",
   "assets": {
     "asphalt_02": {
       "page": "https://polyhaven.com/a/asphalt_02",
@@ -17,7 +15,9 @@
           "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_arm_1k.jpg",
           "sha256": "56bd8e591a3db579846fcb5185f60b0651e0bd4ea85c3529c339e6746243c9cf"
         }
-      }
+      },
+      "provider": "Poly Haven",
+      "license": "https://polyhaven.com/license"
     },
     "coastal_rocks": {
       "page": "https://polyhaven.com/a/coastal_rocks",
@@ -26,7 +26,9 @@
           "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/coastal_rocks_1k.hdr",
           "sha256": "ddb1d5976b5a13230acd83b8f5515d0dc9466df97e25ee1484da29707928033e"
         }
-      }
+      },
+      "provider": "Poly Haven",
+      "license": "https://polyhaven.com/license"
     },
     "concrete_wall_004": {
       "page": "https://polyhaven.com/a/concrete_wall_004",
@@ -43,7 +45,9 @@
           "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_004/concrete_wall_004_arm_1k.jpg",
           "sha256": "8eaebd7ac073ede9cc449d37081ffb4df4fc385dd7eeba1563bef7867298b146"
         }
-      }
+      },
+      "provider": "Poly Haven",
+      "license": "https://polyhaven.com/license"
     },
     "fabric_pattern_07": {
       "page": "https://polyhaven.com/a/fabric_pattern_07",
@@ -60,7 +64,9 @@
           "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_pattern_07/fabric_pattern_07_arm_1k.jpg",
           "sha256": "57520f1383a41ea9d69a3f9c1d2a2b0cdc6ba85c579935c44a1281845ec11030"
         }
-      }
+      },
+      "provider": "Poly Haven",
+      "license": "https://polyhaven.com/license"
     },
     "metal_plate_02": {
       "page": "https://polyhaven.com/a/metal_plate_02",
@@ -77,7 +83,9 @@
           "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_arm_1k.jpg",
           "sha256": "e099a8385d53f4a515b7e0ce94f85d88657fcac49c23979474f5394b22dd550b"
         }
-      }
+      },
+      "provider": "Poly Haven",
+      "license": "https://polyhaven.com/license"
     },
     "mossy_rock": {
       "page": "https://polyhaven.com/a/mossy_rock",
@@ -94,7 +102,9 @@
           "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_arm_1k.jpg",
           "sha256": "1c1b8da603c93e863ccb68a8f4fcc6ff02774b83d9a6e9422c7d4aa77397b6a3"
         }
-      }
+      },
+      "provider": "Poly Haven",
+      "license": "https://polyhaven.com/license"
     },
     "plastered_wall_02": {
       "page": "https://polyhaven.com/a/plastered_wall_02",
@@ -111,7 +121,9 @@
           "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall_02/plastered_wall_02_arm_1k.jpg",
           "sha256": "4cc478e82ac6bcfb1962ddba5e5fd13e70fd26164480b83c8ec33770f5b3ee63"
         }
-      }
+      },
+      "provider": "Poly Haven",
+      "license": "https://polyhaven.com/license"
     },
     "wood_table_001": {
       "page": "https://polyhaven.com/a/wood_table_001",
@@ -128,7 +140,9 @@
           "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_001/wood_table_001_arm_1k.jpg",
           "sha256": "29d3f34a7c2c213e21b320365495fad673d3c8a3ce885b879fc0a77a187dd828"
         }
-      }
+      },
+      "provider": "Poly Haven",
+      "license": "https://polyhaven.com/license"
     },
     "worn_planks": {
       "page": "https://polyhaven.com/a/worn_planks",
@@ -144,6 +158,206 @@
         "worn_planks_orm.jpg": {
           "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_planks/worn_planks_arm_1k.jpg",
           "sha256": "1d33e50c3c4124c49710f306ed9cd96168aa10a1055a64ba7af9e1c34e001c82"
+        }
+      },
+      "provider": "Poly Haven",
+      "license": "https://polyhaven.com/license"
+    },
+    "red_brick": {
+      "page": "https://polyhaven.com/a/red_brick",
+      "provider": "Poly Haven",
+      "license": "https://polyhaven.com/license",
+      "conversion": "2K JPEG, diffuse, nor_gl, arm re-encoded",
+      "files": {
+        "red_brick_albedo.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_brick/red_brick_diff_2k.jpg",
+          "sha256": "0ec1652b60c61d7bf9eefe6539d817b232671abb0656658b3f2633e3f05ba80b"
+        },
+        "red_brick_normal.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_brick/red_brick_nor_gl_2k.jpg",
+          "sha256": "2c35c1643531690f37d08b276a28b6bd2204b57fcd66faf0df5ce88b17ba835f"
+        },
+        "red_brick_orm.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_brick/red_brick_arm_2k.jpg",
+          "sha256": "c8cdbf01fefbea47ce8c210c6536ae99189efcb5870113d62a6925987a06c6b3"
+        }
+      }
+    },
+    "paving_stones": {
+      "page": "https://ambientcg.com/view?id=PavingStones092",
+      "provider": "ambientCG",
+      "license": "https://docs.ambientcg.com/license/",
+      "conversion": "2K JPEG, Color, NormalGL, ORM from AmbientOcclusion/Roughness/zero",
+      "files": {
+        "paving_stones_albedo.jpg": {
+          "url": "https://ambientcg.com/get?file=PavingStones092_2K-JPG.zip",
+          "sha256": "c718779798067d08ce9cb61cbbf41973c648e2da603371bf4c68a421ba4e7645"
+        },
+        "paving_stones_normal.jpg": {
+          "url": "https://ambientcg.com/get?file=PavingStones092_2K-JPG.zip",
+          "sha256": "c9db39e535a9aa6d0b90b7b413f1657562122cd1630458b2921da89ef900394a"
+        },
+        "paving_stones_orm.jpg": {
+          "url": "https://ambientcg.com/get?file=PavingStones092_2K-JPG.zip",
+          "sha256": "3220108251959e261b8fd53fac095e79f2b5fd21c9c2fc0de94d6ec6e8bca21f"
+        }
+      }
+    },
+    "kiara_1_dawn": {
+      "provider": "Poly Haven",
+      "license": "https://polyhaven.com/license",
+      "page": "https://polyhaven.com/a/kiara_1_dawn",
+      "files": {
+        "kiara_1_dawn.hdr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kiara_1_dawn_1k.hdr",
+          "sha256": "ee70fb8c8fb3e34566802191d83b299e179ecc392b97639e6c750f66e161c8e2"
+        }
+      }
+    },
+    "workshop": {
+      "page": "https://polyhaven.com/a/red_brick",
+      "provider": "VideoDSL",
+      "conversion": "Original VideoDSL geometry. Textures derived from Poly Haven red_brick, metal_plate_02 and concrete_wall_004.",
+      "textureSources": [
+        "red_brick",
+        "metal_plate_02",
+        "concrete_wall_004"
+      ],
+      "textureLicense": "https://polyhaven.com/license",
+      "files": {
+        "workshop.glb": {
+          "sha256": "16aa17ae4ceea72722b27e9050ee61c5f7b9e10ddf52264d663228348b391804"
+        }
+      }
+    },
+    "rollershutter_door": {
+      "page": "https://polyhaven.com/a/rollershutter_door",
+      "provider": "Poly Haven",
+      "conversion": "Plain shutter variant only.",
+      "license": "https://polyhaven.com/license",
+      "dependencies": [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rollershutter_door/rollershutter_door.bin",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_door/rollershutter_door_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_door/rollershutter_door_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_door/rollershutter_door_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_door/rollershutter_door_graffiti_diff_1k.jpg"
+      ],
+      "files": {
+        "rollershutter_door.glb": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rollershutter_door/rollershutter_door_1k.gltf",
+          "sha256": "0230194517c80e28b5dd7c6ad0459ad879ecaf3c26df6ba90f2a60054053f19c"
+        }
+      }
+    },
+    "street_lamp_02": {
+      "page": "https://polyhaven.com/a/street_lamp_02",
+      "provider": "Poly Haven",
+      "conversion": "Translucent emissive glass and bulb.",
+      "license": "https://polyhaven.com/license",
+      "dependencies": [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_02/street_lamp_02_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_02/street_lamp_02_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/street_lamp_02/street_lamp_02.bin",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_02/street_lamp_02_nor_gl_1k.jpg"
+      ],
+      "files": {
+        "street_lamp_02.glb": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/street_lamp_02/street_lamp_02_1k.gltf",
+          "sha256": "042b2ee92a53a889c732a22a96d8b6ff8363b68e969173b7c09d59e8a72db732"
+        }
+      }
+    },
+    "retro_car": {
+      "page": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar",
+      "provider": "Khronos samples",
+      "conversion": "ToyCar by Guido Odendahl and Eric Chadwick. Removed base and cameras, simplified mesh and glass, rescaled for street layout.",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "originalSha256": "01a60862de55cd4b9f3acfab0b0def86451800f9c42467fcd61052c16cb9838c",
+      "files": {
+        "retro_car.glb": {
+          "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ToyCar/glTF-Binary/ToyCar.glb",
+          "sha256": "83ca386f4393f309bbdc67688dd19e2d039c26f0badcbfc927c52e1042f97d57"
+        }
+      }
+    },
+    "covered_car": {
+      "page": "https://polyhaven.com/a/covered_car",
+      "provider": "Poly Haven",
+      "conversion": "Grounded and packed with 1K maps.",
+      "license": "https://polyhaven.com/license",
+      "dependencies": [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/covered_car/covered_car.bin",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg"
+      ],
+      "files": {
+        "covered_car.glb": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+          "sha256": "6cf05fe98db4b7f9a8a74afef57d9fbc1e726253fe1b3e54fcea7ae13471ac80"
+        }
+      }
+    },
+    "tree_small_02": {
+      "page": "https://polyhaven.com/a/tree_small_02",
+      "provider": "Poly Haven",
+      "conversion": "Simplified branches and leaf clusters, packed leaf opacity.",
+      "license": "https://polyhaven.com/license",
+      "dependencies": [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tree_small_02/tree_small_02.bin",
+        "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/tree_small_02/tree_small_02_leaves_alpha_1k.png"
+      ],
+      "files": {
+        "tree_small_02.glb": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tree_small_02/tree_small_02_1k.gltf",
+          "sha256": "aa7e1ce58c4fea83d3402464e2d4b1e83736b1e526140aacf57e719d643bec41"
+        }
+      }
+    },
+    "shrub_01": {
+      "page": "https://polyhaven.com/a/shrub_01",
+      "provider": "Poly Haven",
+      "conversion": "Regrouped plants, packed opacity, simplified.",
+      "license": "https://polyhaven.com/license",
+      "dependencies": [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/shrub_01/shrub_01.bin",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/shrub_01/shrub_01_alpha_1k.png"
+      ],
+      "files": {
+        "shrub_01.glb": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_01/shrub_01_1k.gltf",
+          "sha256": "42797772bf6fc20e35b01a814e21c796564c964bd81ed2d1b7f0f4e0ad02b07d"
+        }
+      }
+    },
+    "grass_bermuda_01": {
+      "page": "https://polyhaven.com/a/grass_bermuda_01",
+      "provider": "Poly Haven",
+      "conversion": "Regrouped as a clump, packed opacity.",
+      "license": "https://polyhaven.com/license",
+      "dependencies": [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_arm_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/grass_bermuda_01/grass_bermuda_01.bin",
+        "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/grass_bermuda_01/grass_bermuda_01_alpha_1k.png"
+      ],
+      "files": {
+        "grass_bermuda_01.glb": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_bermuda_01/grass_bermuda_01_1k.gltf",
+          "sha256": "a976704e1757b09dfa38d43392d89120c499ec8d9e48b5f7e850170940969cd8"
         }
       }
     }

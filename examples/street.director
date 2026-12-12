@@ -1,0 +1,77 @@
+director "晨雾 · 修车铺" 1280x640 24fps
+scene yard {
+  sky #586983
+  horizon #efb587
+  fog 0.015
+  environment "kiara_1_dawn.hdr" intensity 0.23 rotate 61
+  clouds 0.71 drift 0.5
+  ambient 0.045
+  sun morning #ffd293 2.8 at (28,15,15)
+  shadow morning span 32
+  mist #a5b3bd 0.011 height 1.7 drift 0.36
+  post exposure -0.52 occlusion 0.88 bloom 0.23 vignette 0.28 grain 0.04
+
+  mat road #535f68 pbr paving_stones tile 16 coat 0.18 coatRough 0.35
+  mesh paving plane road rotate (-90,0,0) scale (74,74,1)
+  mat brick #a79f99 pbr red_brick tile 4
+  mesh wall box brick at (0,1.25,-5.3) scale (37,2.5,0.42)
+  mat cement #818180 pbr concrete_wall_004 tile 6
+  mesh cap box cement at (0,2.54,-5.3) scale (37,0.14,0.53)
+  mat tar #716e6d pbr asphalt_02 tile 12
+  mesh street plane tar at (0,0.012,23.3) rotate (-90,0,0) scale (40,28,1)
+  mesh curb box cement at (-13.5,0.06,9.2) scale (1.19,0.12,0.34) repeat 9 step (1.2,0,0)
+  mesh kerb box cement at (4.6,0.06,9.2) scale (1.19,0.12,0.34) repeat 9 step (1.2,0,0)
+  mat shadow #07070c
+  mesh contactA shade shadow at (2.18,0.026,5.3) rotate (0,13,0) scale (2.85,1,5.55)
+  mesh contactB shade shadow at (-3.48,0.026,4.25) rotate (0,64,0) scale (2.7,1,5.7)
+  mesh threshold shade shadow at (0,0.012,1.4) scale (10,1,1.2)
+  group canvas at (-3.48,0.92,4.25)
+  prop back workshop at (-14.3,0,-1.38) rotate (0,-92,0)
+  prop store workshop at (14.3,0,-1.45) rotate (0,95,0)
+  mesh fence box brick at (-18,1.4,6) scale (0.36,2.8,26)
+  mesh fenceCap box cement at (-18,2.88,6) scale (0.54,0.16,26)
+  scatter horizonTrees prop tree_small_02 4 in (-22,0,1) (-19,0,18) size 1.1 2.6 seed 45
+  prop hedge tree_small_02 at (-9.36,0,5.25) scale (1.96,1.96,1.96)
+  prop hedgeR tree_small_02 at (11.3,0,3.45) scale (1.6,1.6,1.6)
+  prop shop workshop at (0,0,-1.4)
+  prop lamp street_lamp_02 at (-4.76,1.55,1.92)
+  point lantern #ffab41 4.2 at (-4.76,2.66,2.49)
+  point counter #ff9635 2.3 at (-2.62,1.9,2.89)
+  point strip #ffcd84 4.8 at (2.04,3.11,2.24)
+  prop old covered_car at (-3.48,0.001,4.25) rotate (0,64,0)
+  group tires at (2.18,0,5.3) rotate (0,13,0)
+  mesh front shade shadow at (-0.88,0.018,1.35) scale (0.72,1,0.9) repeat 2 step (1.76,0,0) parent tires
+  mesh rear shade shadow at (-0.88,0.018,-1.24) scale (0.72,1,0.9) repeat 2 step (1.76,0,0) parent tires
+  group wheels at (-3.48,0,4.25) rotate (0,64,0)
+  mesh frontW shade shadow at (-0.72,0.018,1.26) scale (0.75,1,0.9) repeat 2 step (1.44,0,0) parent wheels
+  mesh rearW shade shadow at (-0.72,0.018,-1.31) scale (0.75,1,0.9) repeat 2 step (1.44,0,0) parent wheels
+  prop coupe retro_car at (2.18,0.001,5.3) rotate (0,13,0)
+  prop oak tree_small_02 at (-6.62,0,2.8) scale (1.91,1.91,1.91)
+  prop birch tree_small_02 at (6.35,0,1.7) rotate (0,83,0) scale (1.23,1.23,1.23)
+  scatter grove prop tree_small_02 9 in (-18,0,-14) (18,0,-8) size 1.4 2.6 seed 290
+  scatter border prop shrub_01 9 in (-8.4,0,2.2) (-5.65,0,3.04) size 1.1 2.6 seed 86
+  scatter weeds prop grass_bermuda_01 18 in (5,0,1.4) (7.6,0,3) size 0.8 2.1 seed 71
+  scatter edge prop grass_bermuda_01 9 in (-5,0,1.83) (-0.8,0,2.01) size 0.8 1.26 seed 31
+}
+take open yard 3s {
+  beat "晨雾里的修车铺"
+  frame wide (0,1.82,2.65) span 17.7 lens 36 yaw 28 pitch 3
+  push 9%
+}
+take detail yard 3s {
+  beat "窗灯、枝叶和防尘布"
+  frame medium (-3.94,1.36,3.48) span 7.5 lens 51 yaw -32 pitch 2
+  orbit 13
+  focus canvas blur 0.3
+}
+take chrome yard 3s {
+  beat "晨光照亮车身"
+  frame medium (2.22,0.97,5.6) span 6.55 lens 49 yaw 46 pitch 6
+  orbit 16
+  focus coupe blur 0.4
+}
+take yardwide yard 3s {
+  beat "从院门回望"
+  frame wide (0,1.88,2.6) span 14.2 lens 40 yaw -21 pitch 1
+  pull 17%
+}

@@ -1,4 +1,4 @@
-import { bundled, materials } from './library.ts'
+import { bundled, materials, models, environments } from './library.ts'
 import { framingCheck } from './framing.ts'
 import { dub } from './speech.ts'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
@@ -29,6 +29,7 @@ const dir = import.meta.dirname
 const usage = `VideoDSL v1
   npm run film -- guide
   npm run film -- materials [--json]
+  npm run film -- assets [--json]
   npm run film -- plan script.story [-o draft.director]
   npm run film -- lower script.director [-o script.film]
   npm run film -- board script.director -o board.png
@@ -43,6 +44,10 @@ function projectFiles(input: string, film: Film) {
   const files = new Map<string, string>()
   const root = join(dirname(resolve(input)), 'assets')
   const stock = join(dir, 'assets')
+  for (const { id } of [...materials, ...models]) {
+    const preview = id + '.jpg'
+    files.set('/previews/' + preview, join(dir, 'previews', preview))
+  }
   for (const name of bundled) {
     const path = join(stock, name)
     if (existsSync(path) && dirname(realpathSync(path)) === realpathSync(stock))
@@ -399,16 +404,30 @@ async function main() {
       help: { type: 'boolean' },
     },
   })
-  if (cmd === 'materials') {
+  if (cmd === 'materials' || cmd === 'assets') {
     if (input || Object.keys(values).some((k) => k !== 'json')) throw Error(usage)
-    const info = { provider: 'Poly Haven', license: 'CC0', materials, environment: 'coastal_rocks.hdr' }
+    const info = {
+      providers: [
+        ...new Set([...materials, ...(cmd === 'assets' ? models : [])].map((item) => item.provider)),
+      ],
+      ...(cmd === 'materials' ? { license: 'CC0' } : {}),
+      materials,
+      environment: 'coastal_rocks.hdr',
+      environments,
+      ...(cmd === 'assets' ? { models } : {}),
+    }
     return console.log(
       values.json
         ? JSON.stringify(info)
         : [
-            'Poly Haven · CC0 · 1K',
+            'Poly Haven · ambientCG · CC0 · 1K / 2K',
             ...materials.map((m) => m.command + ' · ' + m.name),
-            'environment "coastal_rocks.hdr" intensity 1 rotate 0',
+            ...environments.map((e) => e.command),
+            ...(cmd === 'assets'
+              ? models.map(
+                  (m) => m.command + ' · ' + m.name + ' · ' + m.meters.join(' × ') + ' m · ' + m.provider,
+                )
+              : []),
           ].join('\n'),
     )
   }

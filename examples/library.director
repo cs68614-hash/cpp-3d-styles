@@ -1,14 +1,14 @@
-director "材质库 · Poly Haven" 832x600 24fps
+director "材质库 · Poly Haven / ambientCG" 832x600 24fps
 scene gallery {
   environment studio intensity 0.61 rotate -19
   sky #191e23
   horizon #3a4246
   ambient 0.08
   sun key #ffdfbd 2.8 at (-16,28,23)
-  shadow key span 42
+  shadow key span 64
   post exposure -0.7 bloom 0.06 vignette 0.26 occlusion 0.7 grain 0.03
   mat base #3d4145 finish rubber
-  mesh slab box base at (0,-0.24,0) scale (48,0.4,8)
+  mesh slab box base at (0,-0.24,0) scale (74,0.4,8)
   mat m0 #ffffff pbr asphalt_02 tile 1
   mesh ball0 sphere m0 at (-17.5,1,0)
   mesh base0 cylinder base at (-17.5,0,0) scale (0.56,0.19,0.56)
@@ -33,6 +33,12 @@ scene gallery {
   mat m7 #ffffff pbr worn_planks tile 1
   mesh ball7 sphere m7 at (17.5,1,0)
   mesh base7 cylinder base at (17.5,0,0) scale (0.56,0.19,0.56)
+  mat m8 #ffffff pbr red_brick tile 1
+  mesh ball8 sphere m8 at (22.5,1,0)
+  mesh base8 cylinder base at (22.5,0,0) scale (0.56,0.19,0.56)
+  mat m9 #ffffff pbr paving_stones tile 1
+  mesh ball9 sphere m9 at (27.5,1,0)
+  mesh base9 cylinder base at (27.5,0,0) scale (0.56,0.19,0.56)
 }
 take sample_1 gallery 2s {
   beat "asphalt_02"
@@ -72,5 +78,15 @@ take sample_7 gallery 2s {
 take sample_8 gallery 2s {
   beat "worn_planks"
   frame medium ball7 span 3.5 lens 65 yaw -10 pitch 9
+  orbit 20
+}
+take sample_9 gallery 2s {
+  beat "red_brick"
+  frame medium ball8 span 3.5 lens 65 yaw -10 pitch 9
+  orbit 20
+}
+take sample_10 gallery 2s {
+  beat "paving_stones"
+  frame medium ball9 span 3.5 lens 65 yaw -10 pitch 9
   orbit 20
 }

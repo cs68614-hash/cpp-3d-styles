@@ -1,4 +1,4 @@
-import { materials, materialLines, swapMaterial } from './library.ts'
+import { materials, materialLines, swapMaterial, models, propLine, propTargets } from './library.ts'
 import { framingCheck } from './framing.ts'
 import { project } from './director.ts'
 import { board } from './board.ts'
@@ -298,7 +298,7 @@ function highlight() {
   for (const line of lines) {
     const row = document.createElement('div')
     const re =
-      /"(?:\\.|[^"\\])*"|\/\/.*|#[\da-fA-F]{6}|\b(?:story|cut|shadow|pbr|visible|occlusion|environment|intensity|finish|coat|coatRough|tile|albedo|normal|orm|post|exposure|bloom|vignette|grain|snow|mist|ocean|swell|clouds|rain|float|beam|flash|focus|shutter|grade|act|say|look|play|speech|director|cast|take|mood|frame|orbit|push|pull|move|resize|turn|flap|beat|horizon|film|scene|group|mesh|model|key|scatter|shot|mat|sun|ambient|point|sky|camera|title|plate|stars|fade|fog)\b|-?\d+(?:\.\d+)?(?:s|fps|f)?/g
+      /"(?:\\.|[^"\\])*"|\/\/.*|#[\da-fA-F]{6}|\b(?:story|cut|shadow|pbr|visible|occlusion|environment|intensity|finish|coat|coatRough|tile|albedo|normal|orm|post|exposure|bloom|vignette|grain|snow|mist|ocean|swell|clouds|rain|float|beam|flash|focus|shutter|grade|act|say|look|play|speech|director|cast|take|mood|frame|orbit|push|pull|move|resize|turn|flap|beat|horizon|film|scene|group|mesh|model|prop|key|scatter|shot|mat|sun|ambient|point|sky|camera|title|plate|stars|fade|fog)\b|-?\d+(?:\.\d+)?(?:s|fps|f)?/g
     let index = 0
     for (const m of line.matchAll(re)) {
       row.append(line.slice(index, m.index))
@@ -320,42 +320,67 @@ function highlight() {
   $('code').replaceChildren(block)
   sync()
 }
-function showMaterials() {
+function showLibrary(props = false) {
   pause()
   const dialog = $<HTMLDialogElement>('palette')
-  const lines = materialLines(editor.value)
+  const code = editor.value
+  const mats = materialLines(code)
+  const slots = propTargets(code)
+  const lines = props ? slots : mats
   const select = $<HTMLSelectElement>('materialTarget')
   const tint = $<HTMLInputElement>('tint')
   const tile = $<HTMLInputElement>('tile')
+  const position = $<HTMLInputElement>('propPosition')
   const use = $<HTMLButtonElement>('useMat')
   const copy = $<HTMLButtonElement>('copyMat')
-  const current = editor.value.slice(0, editor.selectionStart).split('\n').length - 1
-  select.replaceChildren(...lines.map((l) => new Option(l.scene + ' / ' + l.id)))
-  if (!lines.length) select.add(new Option('无 mat 声明，可复制下方指令'))
+  const current = code.slice(0, editor.selectionStart).split('\n').length - 1
+  $('modelTab').setAttribute('aria-pressed', String(props))
+  $('matTab').setAttribute('aria-pressed', String(!props))
+  $('modelTab').onclick = () => showLibrary(true)
+  $('matTab').onclick = () => showLibrary(false)
+  $('matOptions').hidden = props
+  $('targetLabel').textContent = props ? '场景 / 道具' : '替换材质'
+  select.replaceChildren(...lines.map((l) => new Option(l.scene + ' / ' + (l.id ?? '＋ 添加道具'))))
+  if (!lines.length) select.add(new Option('无可编辑目标，可复制下方指令'))
   const { shot } = locate(film, frame)
   const subject = film.scenes
     .find((s) => s.id === shot.scene)
     ?.actors.find((a) => a.id === shot.camera.follow)
   const target =
-    lines.find((l) => l.index === current) ??
-    lines.find((l) => l.scene === shot.scene && l.id === subject?.material) ??
-    lines.find((l) => l.scene === shot.scene && l.text.includes(' pbr ')) ??
+    lines.find((l) => l.id && l.index === current) ??
+    lines.find(
+      (l) => l.scene === shot.scene && l.id && l.id === (props ? subject?.id : subject?.material),
+    ) ??
+    lines.find((l) => l.scene === shot.scene && (props ? !l.id : l.text.includes(' pbr '))) ??
     lines.find((l) => l.scene === shot.scene)
-  select.selectedIndex = target ? lines.indexOf(target) : 0
-  let selected = materials[0].id
+  select.selectedIndex = target ? lines.findIndex((l) => l === target) : 0
+  const items = props ? models : materials
+  let selected = items[0].id
   const refresh = () => {
-    const line = lines[select.selectedIndex]
-    for (const item of $('samples').children)
-      item.setAttribute('aria-pressed', String(item.id === 'swatch-' + selected))
+    const index = select.selectedIndex
+    const inserting = props && !slots[index]?.id
+    $('posOptions').hidden = !inserting
+    use.textContent = inserting ? '添加并预览' : props ? '替换模型并预览' : '替换整行并预览'
+    for (const el of $('samples').children)
+      el.setAttribute('aria-pressed', String(el.id === 'swatch-' + selected))
+    const item = items.find((m) => m.id === selected)!
+    $('assetInfo').textContent =
+      item.provider +
+      ' · ' +
+      ('meters' in item
+        ? item.meters.join(' × ') + ' m  (X / Y / Z) · ' + item.triangles.toLocaleString() + ' 三角面'
+        : item.resolution + ' · CC0 · 底色 / OpenGL 法线 / ORM')
     copy.textContent = '复制指令'
     try {
-      $('replacement').textContent = swapMaterial(
-        line ?? { text: '', id: 'surface', color: '#ffffff', indent: '', scene: '', index: 0 },
-        selected,
-        tint.checked,
-        tile.valueAsNumber,
-      )
-      use.disabled = !line
+      $('replacement').textContent = props
+        ? propLine(code, slots[index] ?? { text: '', scene: '', index: 0 }, selected, position.value)
+        : swapMaterial(
+            mats[index] ?? { text: '', id: 'surface', color: '#ffffff', indent: '', scene: '', index: 0 },
+            selected,
+            tint.checked,
+            tile.valueAsNumber,
+          )
+      use.disabled = !lines[index]
       copy.disabled = false
     } catch (e) {
       $('replacement').textContent = (e as Error).message
@@ -363,24 +388,25 @@ function showMaterials() {
     }
   }
   function choose() {
-    const source = lines[select.selectedIndex]?.text.split('//')[0] ?? ''
-    const active = source.match(/\bpbr\s+([\w-]+)/)?.[1]
-    if (active && materials.some((m) => m.id === active)) selected = active
+    const i = select.selectedIndex
+    const source = lines[i]?.text.split('//')[0] ?? ''
+    const active = props ? slots[i]?.asset : source.match(/\bpbr\s+([\w-]+)/)?.[1]
+    if (active && items.some((m) => m.id === active)) selected = active
     tile.value = source.match(/\btile\s+([\d.]+)/)?.[1] ?? '1'
-    tint.checked = !!active && lines[select.selectedIndex]?.color !== '#ffffff'
+    tint.checked = !!active && mats[i]?.color !== '#ffffff'
     refresh()
   }
   $('samples').replaceChildren(
-    ...materials.map((m) => {
+    ...items.map((m) => {
       const button = document.createElement('button'),
         label = document.createElement('strong'),
         name = document.createElement('small')
       const img = new Image()
       img.alt = ''
-      img.src = '/assets/' + m.id + '_albedo.jpg'
+      img.src = '/previews/' + m.id + '.jpg'
       button.id = 'swatch-' + m.id
       button.title = m.source
-      label.textContent = m.name
+      label.textContent = m.name + ('resolution' in m && m.resolution === '2K' ? ' · 2K' : '')
       name.textContent = m.id
       button.append(img, label, name)
       button.onclick = () => {
@@ -392,7 +418,7 @@ function showMaterials() {
   )
   $('dismiss').onclick = () => dialog.close()
   select.onchange = choose
-  tile.oninput = tint.onchange = refresh
+  position.oninput = tile.oninput = tint.onchange = refresh
   copy.onclick = async () => {
     try {
       await navigator.clipboard.writeText($('replacement').textContent!)
@@ -403,10 +429,14 @@ function showMaterials() {
   }
   use.onclick = () => {
     const line = lines[select.selectedIndex]
-    const source = editor.value.split('\n')
-    source[line.index] = $('replacement').textContent!
+    const start = code
+      .split('\n')
+      .slice(0, line.index)
+      .reduce((a, s) => a + s.length + 1, 0)
+    const end = start + line.text.length
+    const edit = $('replacement').textContent! + (props && !line.id ? '\n' : '')
     try {
-      project(source.join('\n'))
+      project(code.slice(0, start) + edit + code.slice(end))
     } catch (e) {
       $('replacement').textContent = (e as Error).message
       use.disabled = true
@@ -414,17 +444,16 @@ function showMaterials() {
       return
     }
     dialog.close()
-    const start = source.slice(0, line.index).reduce((a, s) => a + s.length + 1, 0)
     editor.focus()
-    editor.setSelectionRange(start, start + line.text.length)
-    if (!document.execCommand('insertText', false, source[line.index])) {
-      editor.setRangeText(source[line.index], start, start + line.text.length, 'end')
+    editor.setSelectionRange(start, end)
+    if (!document.execCommand('insertText', false, edit)) {
+      editor.setRangeText(edit, start, end, 'end')
       editor.dispatchEvent(new Event('input'))
     }
     apply()
   }
   choose()
-  dialog.showModal()
+  if (!dialog.open) dialog.showModal()
 }
 async function studio() {
   editor.value = applied = await ready
@@ -443,7 +472,7 @@ async function studio() {
     message('Changed  ·  Apply to preview')
   }
   $('apply').onclick = apply
-  $('library').onclick = showMaterials
+  $('library').onclick = () => showLibrary(!!editor.value.match(/^\s*prop\s/m))
   $('play').onclick = toggle
   $('prev').onclick = () => {
     pause()
